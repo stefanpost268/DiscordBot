@@ -1,7 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 const Servers = require('../servers.json');
 
-
 interface McPath { [key: string]: string }
 const MinecraftPath: McPath = Servers.mc;
 

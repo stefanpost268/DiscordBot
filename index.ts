@@ -1,9 +1,10 @@
-import DiscordJS, { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder, Routes, messageLink } from 'discord.js'
+import { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder, Routes } from 'discord.js';
+import * as DiscordJS from 'discord.js';
 import { StartSurvival, SelectMcServer} from './modules/mc_cmds';
 import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './modules/fivem_cmds';
 import {StorageDialog, GetStorage} from './modules/diskspace';
 const { REST } = require('@discordjs/rest')
-import dotenv from 'dotenv'
+import * as dotenv from 'dotenv'
 dotenv.config() // create env for whole application.
 
 const client = new DiscordJS.Client({

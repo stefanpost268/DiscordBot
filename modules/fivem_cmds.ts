@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import Servers from '../servers.json';
+const Servers = require('../servers.json');
 const { exec } = require('child_process');
 
 interface FiveMPath { [key: string]: string }
