@@ -2,7 +2,8 @@ import { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder, Routes } from 'di
 import * as DiscordJS from 'discord.js';
 import { StartSurvival, SelectMcServer} from './modules/mc_cmds';
 import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './modules/fivem_cmds';
-import {StorageDialog, GetStorage} from './modules/diskspace';
+import { StorageDialog, GetStorage } from './modules/diskspace';
+import { GlucoseDialog } from './modules/glucose';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
 dotenv.config() // create env for whole application.
@@ -28,7 +29,7 @@ if(guild_id == undefined) { throw new Error('ClientId not specified, please chan
 
 rest.put(Routes.applicationGuildCommands(client_id, guild_id), { body: [
     new SlashCommandBuilder().setName('storage').setDescription('Get current server storage!'),
-    new SlashCommandBuilder().setName('mcstart').setDescription('List  of minecraft servers to start')
+    new SlashCommandBuilder().setName('mcstart').setDescription('List of minecraft servers to start')
 ] })
 
 client.on('ready', () => {
@@ -57,6 +58,7 @@ client.on('messageCreate', (message) => {
     switch(result) {
         // case '!start survival': StartSurvival(message); break;
         case '!storage': StorageDialog(message, EmbedBuilder); break;
+        case '!glucose': GlucoseDialog(message); break;
         case '!start mc': SelectMcServer(message, GetStorage(message, 'GB')); break;
         case '!start fivem': SelectFiveMServer(message); break;
         case '!stop fivem': StopFiveMServer(message); break;

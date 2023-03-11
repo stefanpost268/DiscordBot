@@ -12,7 +12,7 @@ export async function StartFiveMServer(BtnName : string, message : any) {
     const find = require('find-process')
     const t = await find('name', 'FXServer.exe', true);
     if(t.length > 0) { message.reply({content: "FiveM server already running, stop server to start a new one"}); return }
-    const fs: any = require('fs');// file system
+    const fs: any = require('fs'); // file system
     if(FiveMPath[BtnName] == undefined) { message.reply({content:'Could find server path, please change server.json'}); return }
     if(!fs.existsSync(FiveMPath[BtnName])) { message.reply('route for FiveM server is not found, please change route in servers.json'); return } // check route
     else {message.reply({content:'starting '+BtnName})}
@@ -40,7 +40,7 @@ export async function SelectFiveMServer(message: any) {
         },
     };
 
-    const row = new ActionRowBuilder();FiveMServerNames
+    const row = new ActionRowBuilder();
     FiveMServerNames.forEach(key => {
         row.addComponents(
             new ButtonBuilder()
