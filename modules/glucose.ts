@@ -1,5 +1,5 @@
-import mysql from 'mysql';
-import dotenv from 'dotenv';
+import * as mysql from 'mysql';
+import * as dotenv from 'dotenv';
 
 dotenv.config();
 
@@ -16,21 +16,22 @@ const ICON = {
   red: 'https://static.vecteezy.com/system/resources/thumbnails/012/042/292/small/warning-sign-icon-transparent-background-free-png.png',
 }
 
-export async function GlucoseDialog(message: any) {
+export async function GlucoseDialog(message: any, user: any) {
+  if(user.id !== process.env.CAN_SEE_GLUCOSE) { message.reply('You are not allowed to see this information.'); return; }
   const glucose: GlucoseRecord | null = await getGlucose();
   if (glucose === null) { message.reply('No glucose records found.'); return; }
-  
+
   const glucoseLevel = glucose['mmol/l'];
   const icon = glucoseLevel < 4.0 ? ICON.red : glucoseLevel > 10.0 && glucoseLevel < 15.0 ? ICON.yellow : glucoseLevel >= 15.0 ? ICON.red : ICON.green;
 
-  const messageText = MessageFormat(glucoseLevel, 3.6);
+  const messageText : string = MessageFormat(glucoseLevel, 3.6);
 
   const embed = {
     color: 0x0099ff,
     author: {
       name: 'Glucose Level',
     },
-    description: messageText.replaceAll('</br>', '\n'),
+    description: messageText.split('</br>').join('\n'),
     thumbnail: {
       url: icon
     },
@@ -80,8 +81,6 @@ function getGlucose(): Promise<GlucoseRecord | null> {
         reject(error);
         return;
       }
-
-      console.log('Connected to database!');
 
       const query = `
         SELECT *
