@@ -105,6 +105,8 @@ function getGlucose(): Promise<GlucoseRecord | null> {
         const record = results[0];
         resolve(record);
       });
+
+      connection.end();
     });
   });
 }
