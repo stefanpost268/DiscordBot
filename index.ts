@@ -1,9 +1,9 @@
 import { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import * as DiscordJS from 'discord.js';
-import { StartSurvival, SelectMcServer} from './modules/mc_cmds';
-import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './modules/fivem_cmds';
-import { StorageDialog, GetStorage } from './modules/diskspace';
-import { GlucoseDialog } from './modules/glucose';
+import { StartSurvival, SelectMcServer} from './src/mc_cmds';
+import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './src/fivem_cmds';
+import { StorageDialog, GetStorage } from './src/diskspace';
+import { GlucoseDialog } from './src/glucose';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
 dotenv.config() // create env for whole application.
