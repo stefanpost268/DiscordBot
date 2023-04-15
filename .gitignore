@@ -109,3 +109,4 @@ modules/*.js
 # ignore build js files
 modules/*.js
 index.js
+server.json

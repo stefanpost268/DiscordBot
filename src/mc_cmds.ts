@@ -65,6 +65,21 @@ export async function SelectMcServer(message: any, GetStorage:any) {
     message.reply({embeds: [Embed], components: [row]})
 }
 
+export async function StopSurvival(message: any) {
+    const find = require('find-process')
+    const t = await find('name', 'java', true);
+    if(t.length === 0) { message.reply({content: "No Mc server running"}); return }
+    else {
+        t.forEach((value: any) => {
+            if(value.name === 'java.exe') {
+                var exec = require('child_process').exec; // get terminal
+                var myShellScript = exec('taskkill /F /PID '+value.pid);
+            }
+        });
+        message.reply({content: "Stopping server!"})
+    }
+}
+
 function BackupSurvival(message:any, BtnName: string, fs:any) {
     console.log('Creating Backup')
     if(!fs.existsSync(process.env.MCBackupRoute)) { console.log('route for backup is not found, please change route in env'); return } // check route

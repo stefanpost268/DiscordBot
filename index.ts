@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder } from 'discord.js';
 import * as DiscordJS from 'discord.js';
-import { StartSurvival, SelectMcServer} from './src/mc_cmds';
+import { StartSurvival, SelectMcServer, StopSurvival} from './src/mc_cmds';
 import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './src/fivem_cmds';
 import { StorageDialog, GetStorage } from './src/diskspace';
 import { GlucoseDialog } from './src/glucose';
@@ -57,10 +57,10 @@ client.on('messageCreate', (message) => {
     if (message.author.bot) return; // dont response to s elf
     const result = message.content.toLowerCase()
     switch(result) {
-        // case '!start survival': StartSurvival(message); break;
-        case '!storage': StorageDialog(message, EmbedBuilder); break;
         // case '!glucose': GlucoseDialog(message); break; 
+        case '!storage': StorageDialog(message, EmbedBuilder); break;
         case '!start mc': SelectMcServer(message, GetStorage(message, 'GB')); break;
+        case '!murder mc': StopSurvival(message); break;
         case '!start fivem': SelectFiveMServer(message); break;
         case '!stop fivem': StopFiveMServer(message); break;
     }
