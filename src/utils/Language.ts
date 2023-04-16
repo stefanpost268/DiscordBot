@@ -1,0 +1,31 @@
+import Lang from 'i18next';
+import Backend from 'i18next-fs-backend';	
+const { readdirSync, lstatSync } = require('fs')
+const { join } = require('path')
+
+export function initLang() {
+    Lang.use(Backend)
+    .init({
+        debug: false,
+        lng: process.env.LANGUAGE,
+        fallbackLng: process.env.FALLBACK_LANG,
+        preload: readdirSync(join(__dirname, '../../Lang')).filter((fileName: string) => {
+            const joinedPath = join(join(__dirname, '../../Lang'), fileName)
+            const isDirectory = lstatSync(joinedPath).isDirectory()
+            return isDirectory
+        }),
+        ns: ['server', 'commands', 'diskspace'],
+        defaultNS: 'server',
+        backend: {
+            loadPath: join(__dirname, '../../Lang', '{{lng}}', '{{ns}}.json')
+        }
+    });
+}
+
+/** Returns the translation of the given key.
+ * @param key: string
+ * @returns string
+*/ 
+export function trans(key: string): string {
+    return Lang.t(key);
+}
