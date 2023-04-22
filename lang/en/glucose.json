@@ -1,0 +1,9 @@
+{
+    "card-title": "Glucose Level",
+    "glucose-elevated": "NOTICE: Your glucose levels are above normal. </br> Please correct your glucose. </br></br> I advice :insulin units of insulin.",
+    "glucose-high": "WARNING: Your glucose level is high. </br> Please correct your glucose intake. </br></br> I advice :insulin units of insulin.",
+    "glucose-level": "Your glucose level is :glucose mmol/L",
+    "glucose-low": "WARNING: Your glucose level is low. </br> Please increase your glucose intake.",
+    "glucose-normal": "Your glucose levels are within the normal range.",
+    "no-glucose-found": "No glucose found"
+}  

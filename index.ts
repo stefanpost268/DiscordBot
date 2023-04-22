@@ -50,7 +50,7 @@ client.on('interactionCreate', async (interaction) => {
 
     const { commandName, user } = interaction
     switch(commandName) {
-        case 'glucose': GlucoseDialog(interaction, user); break;
+        case 'glucose': GlucoseDialog(interaction, user, trans); break;
         case 'storage': StorageDialog(interaction, user); break;
     }
 })
