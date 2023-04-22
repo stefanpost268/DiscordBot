@@ -14,7 +14,7 @@ export function initLang() {
             const isDirectory = lstatSync(joinedPath).isDirectory()
             return isDirectory
         }),
-        ns: ['server', 'commands', 'glucose'],
+        ns: ['server', 'commands', 'glucose', 'storage'],
         defaultNS: 'server',
         backend: {
             loadPath: join(__dirname, '../../Lang', '{{lng}}', '{{ns}}.json')

@@ -1,19 +1,23 @@
 
-export async function StorageDialog(message:any, EmbedBuilder:any) {
-    const disks = await GetStorage(message, 'auto') // get storage & automatic format disk size.
+export async function StorageDialog(message:any, trans: (key: string) => string) {
+    const disks = await GetStorage(message, trans, 'auto') // get storage & automatic format disk size.
     const disk_names = Object.keys(disks)
     const embet_disk = [];
     for(var i=0; i < disk_names.length; i++) {
         const disk = disks[disk_names[i]]
+        const disk_size = trans('storage:size').replace(':amount', disk.size)
+        const disk_free = trans('storage:free').replace(':amount', disk.free)
+
         embet_disk.push({
-            name:'Disk '+disk_names[i],
-            value:'Size: '+disk.size+'\nFree: '+disk.free,
+            name: trans('storage:disk').replace(':name', disk_names[i]),
+            value: disk_size+'\n'+disk_free,
             inline: true
         })
     }
+
     const Embed = {
         color: 6111187,
-        title: 'Server Storage',
+        title: trans('storage:card-title'),
         fields: embet_disk,
         thumbnail: {
             url: 'https://static.wikia.nocookie.net/ipod/images/0/08/Macintosh_HD.png/revision/latest/scale-to-width-down/1000?cb=20200731072939',
@@ -29,28 +33,24 @@ export async function StorageDialog(message:any, EmbedBuilder:any) {
  * @param binaire String --> Formats disk size from bytes to selected option.
  * @returns 
  */
-export async function GetStorage(message:any, binaire: string) {
-    const diskspace = require('check-disk-space').default
+export async function GetStorage(message:any, trans: (key: string) => string, binaire: string) {
     
     // Selected drives in environment.
-    let drives: Array<string> = [];
-    if(process.env.StorageDisks !== undefined) {
-        drives = process.env.StorageDisks.split("|")
-    }
+    const drives = await GetDriveNames();
+    if(typeof drives === "string") { message.reply(drives); return; }
+    const diskspace = require('check-disk-space').default
 
-    if(drives.length < 1) { // check if drive specified in env.
-        message.reply({content:'No drives specified, Please enter drives in env.'}); return false
-    }
-
-    // get disk info
     let list: any = {}
     for(let i=0; i < drives.length; i++) {
         const disk = diskspace(drives[i])
         .then((diskspace : any) => {
             if(isNaN(diskspace.size)) { // storage drive not found.
-                message.reply({content:'Drive: ('+drives[i]+') not found, please change correct drives in env.'}); return false
+                message.reply({content: trans('storage:drive-not-found').replace(':drive', drives[i])}); return false
             }
             return diskspace
+        })
+        .catch((error : any) => {
+            return error;
         })
         
         list[drives[i]] = await disk // add to disk list
@@ -59,6 +59,21 @@ export async function GetStorage(message:any, binaire: string) {
         delete list[drives[i]].diskPath // remove disk path
     }
     return list
+}
+
+function GetDriveNames(): Promise<Array<string>> {
+    return new Promise((resolve, reject) => {
+        let drives: Array<string> = [];
+        if(process.env.StorageDisks !== undefined) {
+            drives = process.env.StorageDisks.split("|")
+        }
+
+        if(drives.length < 1) { // check if drive specified in env.
+            reject("storage:no-drives-specified"); return false;
+        }
+
+        resolve(drives)
+    })
 }
 
 /**

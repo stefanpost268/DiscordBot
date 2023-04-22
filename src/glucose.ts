@@ -17,7 +17,7 @@ const ICON = {
 }
 
 export async function GlucoseDialog(message: any, user: any, trans: (key: string) => string) {
-  if (user.id !== process.env.CAN_SEE_GLUCOSE) { message.reply(trans('server:not-permitted')); return; }
+  if (null || user.id !== process.env.CAN_SEE_GLUCOSE) { message.reply(trans('server:not-permitted')); return; }
 
   getGlucose(trans)
   .then((glucose: GlucoseRecord) => {

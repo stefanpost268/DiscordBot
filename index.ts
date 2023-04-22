@@ -40,30 +40,30 @@ client.on('ready', async () => {
 })
 
 client.on('interactionCreate', async (interaction) => {
-    if(interaction.isButton()) {
+    if (interaction.isButton()) {
         const BtnName = interaction.customId
-        if(BtnName.includes('mc-')) StartSurvival(BtnName, interaction);
+        if (BtnName.includes('mc-')) StartSurvival(BtnName, interaction);
         else if(BtnName.includes('fivem-')) StartFiveMServer(BtnName, interaction);
     }
 
     if(!interaction.isChatInputCommand()) return;
 
     const { commandName, user } = interaction
-    switch(commandName) {
+    switch (commandName) {
         case 'glucose': GlucoseDialog(interaction, user, trans); break;
-        case 'storage': StorageDialog(interaction, user); break;
+        case 'storage': StorageDialog(interaction, trans); break;
     }
 })
 
 client.on('messageCreate', (message) => {
-    if (message.author.bot) return; // dont response to s elf
+    if (message.author.bot) return; // dont response to self
     const result = message.content.toLowerCase()
     switch(result) {
-        // case '!glucose': GlucoseDialog(message); break; 
-        case '!storage': StorageDialog(message, EmbedBuilder); break;
-        case '!start mc': SelectMcServer(message, GetStorage(message, 'GB')); break;
-        case '!murder mc': StopSurvival(message); break;
-        case '!start fivem': SelectFiveMServer(message); break;
+        case '!glucose': GlucoseDialog(message, message.author, trans); break;
+        case '!storage': StorageDialog(message, trans); break;
+        case '!start mc': SelectMcServer(message, GetStorage(message, trans, 'GB')); break;
+        case '!murder mc': StopSurvival(message); break
+        case '!start fivem': SelectFiveMServer(message); break;;
         case '!stop fivem': StopFiveMServer(message); break;
     }
 })
