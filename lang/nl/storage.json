@@ -4,5 +4,5 @@
     "size": "Grootte: :amount",
     "free": "Vrij: :amount",
     "no-drive-specified": "Geen schijven gedefinieerd, voer schijven in in env.",
-    "no-drive-found": "Schijf: (:drive) niet gevonden, zet correcte schijven in env."
+    "no-drive-found": "Schijf: :drive niet gevonden, zet correcte schijven in env."
 }

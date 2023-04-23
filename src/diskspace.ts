@@ -1,6 +1,7 @@
 
 export async function StorageDialog(message:any, trans: (key: string) => string) {
     const disks = await GetStorage(message, trans, 'auto') // get storage & automatic format disk size.
+    if(disks === false) { return disks; }
     const disk_names = Object.keys(disks)
     const embet_disk = [];
     for(var i=0; i < disk_names.length; i++) {
@@ -37,23 +38,20 @@ export async function GetStorage(message:any, trans: (key: string) => string, bi
     
     // Selected drives in environment.
     const drives = await GetDriveNames();
-    if(typeof drives === "string") { message.reply(drives); return; }
+    if(typeof drives === "string") { message.reply(drives); return false; }
     const diskspace = require('check-disk-space').default
 
     let list: any = {}
     for(let i=0; i < drives.length; i++) {
         const disk = diskspace(drives[i])
-        .then((diskspace : any) => {
-            if(isNaN(diskspace.size)) { // storage drive not found.
-                message.reply({content: trans('storage:drive-not-found').replace(':drive', drives[i])}); return false
-            }
-            return diskspace
-        })
-        .catch((error : any) => {
-            return error;
+        .catch((error : string) => {
+            return false;
         })
         
         list[drives[i]] = await disk // add to disk list
+        if(list[drives[i]].free === undefined) {
+            message.reply(trans('storage:no-drive-found').replace(':drive', drives[i])); return false;
+        }
         list[drives[i]].free = BinairFormat(list[drives[i]].free, binaire)
         list[drives[i]].size = BinairFormat(list[drives[i]].size, binaire)
         delete list[drives[i]].diskPath // remove disk path

@@ -4,5 +4,5 @@
     "size": "Size: :amount",
     "free": "Free: :amount",
     "no-drive-specified": "No drives specified, Please enter drives in env.",
-    "no-drive-found": "Drive: (:drive) not found, please change correct drives in env."
+    "no-drive-found": "Drive: :drive not found, please change correct drives in env."
 }
