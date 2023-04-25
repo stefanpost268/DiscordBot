@@ -6,17 +6,23 @@ const MinecraftPath: McPath = Servers.mc;
 
 const McServerNames = Object.keys(MinecraftPath);
 
-export async function StartSurvival(BtnName : string, message : any) {
+export async function StartSurvival(BtnName : string, message : any, trans: (key: string) => string) {
     // check if there is already a mc server running.
     BtnName = BtnName.replace('mc-', ''); // remove mc- from button name
     const find = require('find-process')
     const t = await find('name', 'java', true);
-    if(t.length > 0) { message.reply({content: "Mc server already running, stop server to start a new one"}); return }
+    if(t.length > 0) { message.reply(trans('minecraft:server-already-running')); return }
     // start survival 
-    const fs: any = require('fs');// file system
-    if(MinecraftPath[BtnName] == undefined) { message.reply({content:'Could find server path, please change server.json'}); return }
-    if(!fs.existsSync(MinecraftPath[BtnName])) { message.reply('route for mc survival is not found, please change route in servers.json'); return } // check route
-    else {message.reply({content:'starting '+BtnName})}
+    const fs: any = require('fs');
+    if (
+        MinecraftPath[BtnName] == undefined ||
+        !fs.existsSync(MinecraftPath[BtnName])
+    ) { 
+        message.reply(trans('minecraft:cant-find-server-file')); return ;
+    }
+    else {
+        message.reply(trans('minecraft:starting-server').replace(':server', BtnName))
+    }
     var exec = require('child_process').exec; // get terminal
     var myShellScript = exec('start.bat', {cwd: MinecraftPath[BtnName]});
     // on server shutdown.
@@ -26,10 +32,10 @@ export async function StartSurvival(BtnName : string, message : any) {
     })
 }
 
-export async function SelectMcServer(message: any, GetStorage:any) {
+export async function SelectMcServer(message: any, GetStorage:any, trans: (key: string) => string) {
     // check if servers available or max is exceeded.
-    if(McServerNames.length === 0) { message.reply({content: "No Minecraft servers found, please change minecraft_servers.json"}); return }
-    if(McServerNames.length > 5) { message.reply({content: "Mc Servers Exceeded (MAX 5), please change minecraft_servers.json"}); return }
+    if(McServerNames.length === 0) { message.reply(trans('minecraft:no-servers-found')); return }
+    if(McServerNames.length > 5) { message.reply(trans('minecraft:max-servers-defined')); return }
     // check if required storage is available.
     const storage = await GetStorage;
     let bool = false;
@@ -37,13 +43,18 @@ export async function SelectMcServer(message: any, GetStorage:any) {
         const check = storage[value].free.replace(' GB', '')
         if(check < 10) { bool = true }
     })
-    if(bool) { message.reply({content: "Servers Storage Under 10GB, please contact admin!"}); return }
+
+    if(bool) { 
+        message.reply(trans('server:low-disk-space').replace(':amount', '10GB')); 
+        return; 
+    }
+
     const Embed = {
         color: 6111187,
         fields: [
             {
-                name: "Minecraft Server Selector",
-                value:'Please select a minecraft server',
+                name: trans('minecraft:mc-server-selector-title'),
+                value: trans('minecraft:mc-server-selector-description'),
                 inline: true
             }
         ],
@@ -65,10 +76,10 @@ export async function SelectMcServer(message: any, GetStorage:any) {
     message.reply({embeds: [Embed], components: [row]})
 }
 
-export async function StopSurvival(message: any) {
+export async function StopSurvival(message: any, trans: (key: string) => string) {
     const find = require('find-process')
     const t = await find('name', 'java', true);
-    if(t.length === 0) { message.reply({content: "No Mc server running"}); return }
+    if(t.length === 0) { message.reply(trans('minecraft:no-server-running')); return }
     else {
         t.forEach((value: any) => {
             if(value.name === 'java.exe') {
@@ -76,13 +87,15 @@ export async function StopSurvival(message: any) {
                 var myShellScript = exec('taskkill /F /PID '+value.pid);
             }
         });
-        message.reply({content: "Stopping server!"})
+        message.reply(trans('minecraft:stop-server'))
     }
 }
 
 function BackupSurvival(message:any, BtnName: string, fs:any) {
-    console.log('Creating Backup')
-    if(!fs.existsSync(process.env.MCBackupRoute)) { console.log('route for backup is not found, please change route in env'); return } // check route
+    if(!fs.existsSync(process.env.MCBackupRoute)) { 
+        console.log('route for backup is not found, please change route in env'); return 
+    }
+
     var currentdate = new Date(); 
     var datetime = 
     currentdate.getDate() + "-"

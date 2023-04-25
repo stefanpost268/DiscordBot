@@ -42,7 +42,7 @@ client.on('ready', async () => {
 client.on('interactionCreate', async (interaction) => {
     if (interaction.isButton()) {
         const BtnName = interaction.customId
-        if (BtnName.includes('mc-')) StartSurvival(BtnName, interaction);
+        if (BtnName.includes('mc-')) StartSurvival(BtnName, interaction, trans);
         else if(BtnName.includes('fivem-')) StartFiveMServer(BtnName, interaction);
     }
 
@@ -61,8 +61,8 @@ client.on('messageCreate', (message) => {
     switch(result) {
         case '!glucose': GlucoseDialog(message, message.author, trans); break;
         case '!storage': StorageDialog(message, trans); break;
-        case '!start mc': SelectMcServer(message, GetStorage(message, trans, 'GB')); break;
-        case '!murder mc': StopSurvival(message); break
+        case '!start mc': SelectMcServer(message, GetStorage(message, trans, 'GB'), trans); break;
+        case '!murder mc': StopSurvival(message, trans); break
         case '!start fivem': SelectFiveMServer(message); break;;
         case '!stop fivem': StopFiveMServer(message); break;
     }

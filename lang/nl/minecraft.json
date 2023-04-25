@@ -1,0 +1,11 @@
+{
+    "cant-find-server-file": "Kan server pad niet vinden, wijzig server.json",
+    "max-servers-defined": "Mc Servers Overschreden (MAX 5), wijzig minecraft_servers.json",
+    "mc-server-selector-description": "Selecteer een minecraft server",
+    "mc-server-selector-title": "MC server selectie",
+    "no-server-running": "Er zijn momenteel geen minecraft servers actief",
+    "no-servers-found": "Geen Minecraft servers gevonden, wijzig minecraft_servers.json",
+    "server-already-running": "Mc server is al actief, stop de server om een nieuwe te starten",
+    "starting-server": "Starten :server, even geduld...",
+    "stop-server": "Minecraft server is aan het afsluiten!"
+}
