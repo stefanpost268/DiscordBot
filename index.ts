@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, GatewayIntentBits, EmbedBuilder } from 'discord.js';
+import { SlashCommandBuilder, GatewayIntentBits } from 'discord.js';
 import * as DiscordJS from 'discord.js';
 import { StartSurvival, SelectMcServer, StopSurvival} from './src/mc_cmds';
 import { StartFiveMServer, SelectFiveMServer, StopFiveMServer } from './src/fivem_cmds';

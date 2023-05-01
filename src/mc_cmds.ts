@@ -1,8 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-const Servers = require('../servers.json');
-
 interface McPath { [key: string]: string }
-const MinecraftPath: McPath = Servers.mc;
+
+const MinecraftPath: McPath = require('../config/minecraft.json').servers;
 
 const McServerNames = Object.keys(MinecraftPath);
 
@@ -21,7 +20,7 @@ export async function StartSurvival(BtnName : string, message : any, trans: (key
         message.reply(trans('minecraft:cant-find-server-file')); return ;
     }
     else {
-        message.reply(trans('minecraft:starting-server').replace(':server', BtnName))
+        message.reply(trans('minecraft:starting-ser!startver').replace(':server', BtnName))
     }
     var exec = require('child_process').exec; // get terminal
     var myShellScript = exec('start.bat', {cwd: MinecraftPath[BtnName]});

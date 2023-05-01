@@ -1,9 +1,8 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-const Servers = require('../servers.json');
 const { exec } = require('child_process');
 
 interface FiveMPath { [key: string]: string }
-const FiveMPath: FiveMPath = Servers.fivem;
+const FiveMPath: FiveMPath =require('../config/fivem.json').servers;
 const FiveMServerNames = Object.keys(FiveMPath);
 
 export async function StartFiveMServer(BtnName : string, message : any) {
