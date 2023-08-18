@@ -1,32 +1,4 @@
-
-export async function StorageDialog(message:any, trans: (key: string) => string) {
-    const disks = await GetStorage(message, trans, 'auto') // get storage & automatic format disk size.
-    if(disks === false) { return disks; }
-    const disk_names = Object.keys(disks)
-    const embet_disk = [];
-    for(var i=0; i < disk_names.length; i++) {
-        const disk = disks[disk_names[i]]
-        const disk_size = trans('storage:size').replace(':amount', disk.size)
-        const disk_free = trans('storage:free').replace(':amount', disk.free)
-
-        embet_disk.push({
-            name: trans('storage:disk').replace(':name', disk_names[i]),
-            value: disk_size+'\n'+disk_free,
-            inline: true
-        })
-    }
-
-    const Embed = {
-        color: 6111187,
-        title: trans('storage:card-title'),
-        fields: embet_disk,
-        thumbnail: {
-            url: 'https://static.wikia.nocookie.net/ipod/images/0/08/Macintosh_HD.png/revision/latest/scale-to-width-down/1000?cb=20200731072939',
-        },
-        timestamp: new Date().toISOString()
-    };
-    message.reply({embeds: [Embed]})
-}
+import { ChatInputCommandInteraction } from 'discord.js';
 
 /**
  *  Function will get storage info from selected env.StorageDisks options.
@@ -34,23 +6,23 @@ export async function StorageDialog(message:any, trans: (key: string) => string)
  * @param binaire String --> Formats disk size from bytes to selected option.
  * @returns 
  */
-export async function GetStorage(message:any, trans: (key: string) => string, binaire: string) {
-    
+export async function GetStorage(interaction: ChatInputCommandInteraction, trans: (key: string) => string, binaire: string) {
     // Selected drives in environment.
     const drives = await GetDriveNames();
-    if(typeof drives === "string") { message.reply(drives); return false; }
+    if(typeof drives === "string") { interaction.editReply(drives); return false; }
     const diskspace = require('check-disk-space').default
 
     let list: any = {}
     for(let i=0; i < drives.length; i++) {
         const disk = diskspace(drives[i])
         .catch((error : string) => {
+            console.error(error);
             return false;
         })
         
-        list[drives[i]] = await disk // add to disk list
+        list[drives[i]] = await disk; // add to disk list
         if(list[drives[i]].free === undefined) {
-            message.reply(trans('storage:no-drive-found').replace(':drive', drives[i])); return false;
+            interaction.editReply(trans('storage:no-drive-found').replace(':drive', drives[i])); return false;
         }
         list[drives[i]].free = BinairFormat(list[drives[i]].free, binaire)
         list[drives[i]].size = BinairFormat(list[drives[i]].size, binaire)
@@ -67,6 +39,7 @@ function GetDriveNames(): Promise<Array<string>> {
         }
 
         if(drives.length < 1) { // check if drive specified in env.
+            console.log("YEET");
             reject("storage:no-drives-specified"); return false;
         }
 
