@@ -1,4 +1,5 @@
 {
     "glucose": "Get current glucose",
-    "storage": "Get current storage"
+    "storage": "Get current storage",
+    "mc-start": "Select a minecraft server to start"
 }

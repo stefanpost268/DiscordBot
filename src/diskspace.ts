@@ -1,12 +1,20 @@
 import { ChatInputCommandInteraction } from 'discord.js';
 
+
+export interface Storage {
+    [drive: string]: {
+        free: string;
+        size: string;
+    };
+}
+
 /**
  *  Function will get storage info from selected env.StorageDisks options.
- * @param message Object --> returns message to user.
- * @param binaire String --> Formats disk size from bytes to selected option.
+ * @param interaction returns message to user.
+ * @param binaire Formats disk size from bytes to selected option.
  * @returns 
  */
-export async function GetStorage(interaction: ChatInputCommandInteraction, trans: (key: string) => string, binaire: string) {
+export async function GetStorage(interaction: ChatInputCommandInteraction, trans: (key: string) => string, binaire: string): Promise<Storage | false> {
     // Selected drives in environment.
     const drives = await GetDriveNames();
     if(typeof drives === "string") { interaction.editReply(drives); return false; }
@@ -28,6 +36,7 @@ export async function GetStorage(interaction: ChatInputCommandInteraction, trans
         list[drives[i]].size = BinairFormat(list[drives[i]].size, binaire)
         delete list[drives[i]].diskPath // remove disk path
     }
+
     return list
 }
 
@@ -38,8 +47,7 @@ function GetDriveNames(): Promise<Array<string>> {
             drives = process.env.StorageDisks.split("|")
         }
 
-        if(drives.length < 1) { // check if drive specified in env.
-            console.log("YEET");
+        if(drives.length < 1) {
             reject("storage:no-drives-specified"); return false;
         }
 

@@ -1,9 +1,8 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { Storage } from "./diskspace";
+
 interface McPath { [key: string]: string }
 
 const MinecraftPath: McPath = require('../config/minecraft.json').servers;
-
-const McServerNames = Object.keys(MinecraftPath);
 
 export async function StartSurvival(BtnName : string, message : any, trans: (key: string) => string) {
     // check if there is already a mc server running.
@@ -31,50 +30,6 @@ export async function StartSurvival(BtnName : string, message : any, trans: (key
     })
 }
 
-export async function SelectMcServer(message: any, GetStorage:any, trans: (key: string) => string) {
-    // check if servers available or max is exceeded.
-    if(McServerNames.length === 0) { message.reply(trans('minecraft:no-servers-found')); return }
-    if(McServerNames.length > 5) { message.reply(trans('minecraft:max-servers-defined')); return }
-    // check if required storage is available.
-    const storage = await GetStorage;
-    let bool = false;
-    Object.keys(storage).forEach(value => { 
-        const check = storage[value].free.replace(' GB', '')
-        if(check < 10) { bool = true }
-    })
-
-    if(bool) { 
-        message.reply(trans('server:low-disk-space').replace(':amount', '10GB')); 
-        return; 
-    }
-
-    const Embed = {
-        color: 6111187,
-        fields: [
-            {
-                name: trans('minecraft:mc-server-selector-title'),
-                value: trans('minecraft:mc-server-selector-description'),
-                inline: true
-            }
-        ],
-        thumbnail: {
-            url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
-        },
-    };
-
-    const row = new ActionRowBuilder();
-    McServerNames.forEach(key => {
-        row.addComponents(
-            new ButtonBuilder()
-            .setCustomId('mc-'+key)
-            .setLabel(key)
-            .setStyle(ButtonStyle.Primary)
-        )
-    });
-
-    message.reply({embeds: [Embed], components: [row]})
-}
-
 export async function StopSurvival(message: any, trans: (key: string) => string) {
     const find = require('find-process')
     const t = await find('name', 'java', true);
@@ -88,6 +43,21 @@ export async function StopSurvival(message: any, trans: (key: string) => string)
         });
         message.reply(trans('minecraft:stop-server'))
     }
+}
+
+/**
+ * Check if disk drives have enough space to run the server.
+ */
+export function HasEnoughDiskspace(storage: Storage): boolean {
+    for (const value of Object.keys(storage)) {
+        const check = parseFloat(storage[value].free.replace(' GB', '')); // Convert to a number
+        
+        if (check < 10) {
+          return false;
+        }
+    }
+
+    return true;
 }
 
 function BackupSurvival(message:any, BtnName: string, fs:any) {
