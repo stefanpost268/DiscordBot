@@ -3,9 +3,12 @@ import { trans } from "../src/utils/Language";
 import { FiveMServerNames } from "../src/fivem_cmds";
 
 module.exports = {
-  data: new SlashCommandBuilder()
+  data: async () => {
+    const desc = await trans("commands:fivem-start");
+    return new SlashCommandBuilder()
     .setName("start-fivem")
-    .setDescription(trans("commands:fivem-start")),
+    .setDescription(desc)
+  },
   async execute(interaction: any) {
     await interaction.deferReply({ephemeral: true});
 

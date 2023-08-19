@@ -2,9 +2,12 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { trans } from "../src/utils/Language";
 
 module.exports = {
-  data: new SlashCommandBuilder()
+  data: async () => {
+    const desc = await trans("commands:fivem-stop");
+    return new SlashCommandBuilder()
     .setName("stop-fivem")
-    .setDescription(trans("commands:fivem-stop")),
+    .setDescription(desc)
+  },
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ ephemeral: true });
     const find = require('find-process')

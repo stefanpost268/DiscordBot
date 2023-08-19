@@ -6,9 +6,12 @@ import { GetStorage } from "../src/diskspace";
 interface McPath { [key: string]: string }
 
 module.exports = {
-  data: new SlashCommandBuilder()
+  data: async () => {
+    const desc = await trans("commands:mc-start");
+    return new SlashCommandBuilder()
     .setName("start-mc")
-    .setDescription(trans("commands:mc-start")),
+    .setDescription(desc)
+  },
   async execute(interaction: any) {
     await interaction.deferReply({ ephemeral: true });
 

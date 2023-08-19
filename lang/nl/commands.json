@@ -1,7 +1,8 @@
 {
     "glucose": "Huidige glucose ophalen",
-    "storage": "Huidige opslag ophalen",
-    "mc-start": "Selecteer een minecraft server om te starten",
-    "mc-stop": "LET OP: deze actie stop de server geforceerd, dit kan progressie verlies veroorzaken.",
-    "fivem-start": "Start een fiveM server"
+    "fivem-start": "Selecteer een FiveM-server om te starten",
+    "mc-start": "Selecteer een Minecraft-server om te starten",
+    "fivem-stop": "Stop FiveM-server",
+    "mc-stop": "Waarschuwing: deze functie zal de server geforceerd afsluiten, je kunt voortgang verliezen.",
+    "storage": "Huidige opslag weergeven server"
 }

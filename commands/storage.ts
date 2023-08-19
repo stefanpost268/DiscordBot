@@ -4,7 +4,12 @@ import { GetStorage } from '../src/diskspace';
 
 
 module.exports = {
-	data: new SlashCommandBuilder().setName('storage').setDescription(trans('commands:storage')),
+    data: async () => {
+        const desc = await trans("commands:storage");
+        return new SlashCommandBuilder()
+        .setName("storage")
+        .setDescription(desc)
+      },
 	async execute(interaction: ChatInputCommandInteraction) {
 
         interaction.deferReply({ephemeral: true});

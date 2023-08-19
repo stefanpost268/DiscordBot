@@ -2,9 +2,12 @@ import { SlashCommandBuilder } from "discord.js";
 import { trans } from "../src/utils/Language";
 
 module.exports = {
-  data: new SlashCommandBuilder()
+  data: async () => {
+    const desc = await trans("commands:mc-stop");
+    return new SlashCommandBuilder()
     .setName("stop-mc")
-    .setDescription(trans("commands:mc-stop")),
+    .setDescription(desc)
+  },
   async execute(interaction: any) {
     const find = require('find-process')
     const t = await find('name', 'java', true);

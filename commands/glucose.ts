@@ -3,9 +3,12 @@ import { trans } from "../src/utils/Language";
 import { getGlucose, MessageFormat, GlucoseRecord } from "../src/glucose";
 
 module.exports = {
-  data: new SlashCommandBuilder()
+  data: async () => {
+    const desc = await trans("commands:glucose");
+    return new SlashCommandBuilder()
     .setName("glucose")
-    .setDescription(trans("commands:glucose")),
+    .setDescription(desc)
+  },
   async execute(interaction: ChatInputCommandInteraction) {
     await interaction.deferReply({ ephemeral: false });
 
