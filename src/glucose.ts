@@ -1,7 +1,7 @@
-import * as mysql from 'mysql';
-import * as dotenv from 'dotenv';
+import { createConnection } from 'mysql';
+import { config } from 'dotenv';
 
-dotenv.config();
+config();
 
 export type GlucoseRecord = {
   id: number;
@@ -37,7 +37,7 @@ export function MessageFormat(glucose: number, sensitivity: number, trans: (key:
 
 export function getGlucose(trans: (key: string) => string): Promise<GlucoseRecord> {
   return new Promise<GlucoseRecord>((resolve, reject) => {
-      const connection = mysql.createConnection({
+      const connection = createConnection({
         host: process.env.DB_HOST,
         user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,

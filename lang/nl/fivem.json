@@ -6,5 +6,7 @@
     "already-running": "FiveM server draait al, stop de server om een nieuwe te starten",
     "not-found": "route voor FiveM server is niet gevonden, verander de route in servers.json",
     "server-offline": ":server FiveM server is afgesloten!",
-    "server-start": "FiveM server :server wordt opgestart..."
+    "server-start": "FiveM server :server wordt opgestart...",
+    "no-server-running": "Er draaien geen FiveM servers",
+    "stop-server": "De FiveM server wordt afgesloten..."
 }

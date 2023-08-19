@@ -1,6 +1,6 @@
-import { Storage } from "./diskspace";
 import { ButtonInteraction } from "discord.js";
 import { LangInt } from "./utils/Language";
+import { Storage } from "./diskspace";
 
 interface McPath { [key: string]: string }
 
@@ -46,21 +46,6 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
     })
 }
 
-/**
- * Check if disk drives have enough space to run the server.
- */
-export function HasEnoughDiskspace(storage: Storage): boolean {
-    for (const value of Object.keys(storage)) {
-        const check = parseFloat(storage[value].free.replace(' GB', '')); // Convert to a number
-        
-        if (check < 10) {
-          return false;
-        }
-    }
-
-    return true;
-}
-
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
     return new Promise((resolve, reject) => {
         if(!fs.existsSync(process.env.MCBackupRoute)) { 
@@ -93,4 +78,15 @@ async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise
         archive.directory(MinecraftPath[BtnName], false); // select folder you want to zip
         archive.finalize();
     });
+}
+
+/**
+ * Check if disk drives have enough space to run the server.
+ */
+export function HasEnoughDiskspace(storage: Storage): boolean {
+    for (const value of Object.keys(storage)) {
+        const check = parseFloat(storage[value].free.replace(' GB', '')); // Convert to a number
+        if (check < 10) return false;
+    }
+    return true;
 }

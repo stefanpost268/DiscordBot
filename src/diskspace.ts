@@ -1,6 +1,5 @@
 import { ChatInputCommandInteraction } from 'discord.js';
 
-
 export interface Storage {
     [drive: string]: {
         free: string;

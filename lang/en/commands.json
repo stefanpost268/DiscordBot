@@ -3,5 +3,7 @@
     "storage": "Get current storage",
     "mc-start": "Select a minecraft server to start",
     "mc-stop": "Warning: this function will forcefully stop the server, you might lose progress.",
-    "fivem-start": "Start fivem server"
+    "fivem-start": "Start fivem server",
+    "server-offline": ":server has been offline",
+    "fivem-stop": "Stop fivem server"
 }

@@ -1,6 +1,6 @@
 import { ButtonInteraction } from "discord.js";
-const { exec } = require('child_process');
 import { trans } from "../src/utils/Language";
+const { exec } = require('child_process');
 
 export interface FiveMPathInt { [key: string]: string }
 export const FiveMPath: FiveMPathInt = require('../config/fivem.json').servers;
@@ -23,26 +23,4 @@ export async function StartFiveMServer(BtnName : string, interaction : ButtonInt
     myShellScript.on('exit', function() {
       interaction.followUp({content: trans("fivem:server-offline").replace(':server', BtnName)});
     });
-}
-
-export async function StopFiveMServer(message: any) {
-    message.reply({content: "Stopping FiveM server..."})
-
-    exec('tasklist | findstr "FXServer.exe"', (err: unknown, stdout: string, stderr: unknown) => {
-        if (err) { console.error(err); return; }
-
-        // Parse the PID from the tasklist output
-        const pid = stdout.split(/\s+/)[1];
-      
-        if (pid) {
-          // Use the PID to terminate the process gracefully
-          exec(`taskkill /pid ${pid} /f`, (err: unknown, stdout: string, stderr: unknown) => {
-            if (err) { console.error(err); return; }
-            console.log(`FXServer process with PID ${pid} terminated gracefully.`);
-            message.reply({content: "FiveM server stopped"}); return;
-          });
-        } else {
-          message.reply({content: "FiveM server not found"}); return;
-        }
-      });
 }
