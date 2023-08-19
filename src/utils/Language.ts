@@ -16,7 +16,7 @@ export function initLang() {
             const isDirectory = lstatSync(joinedPath).isDirectory()
             return isDirectory
         }),
-        ns: ['server', 'commands', 'glucose', 'storage', 'minecraft'],
+        ns: getTranslationNames(),
         defaultNS: 'server',
         backend: {
             loadPath: join(__dirname, '../../Lang', '{{lng}}', '{{ns}}.json')
@@ -30,4 +30,18 @@ export function initLang() {
 */ 
 export function trans(key: string): string {
     return Lang.t(key);
+}
+
+/**
+ * Return a array with all the translation file names.
+ * @returns string[]
+ */
+function getTranslationNames(): string[] {
+    return readdirSync(join(__dirname, '../../Lang', process.env.FALLBACK_LANG))
+        .filter((fileName: string) => {
+            return fileName.endsWith('.json')
+        })
+        .map((fileName: string) => {
+            return fileName.replace('.json', '')
+        })
 }

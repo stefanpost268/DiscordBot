@@ -1,55 +1,28 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { ButtonInteraction } from "discord.js";
 const { exec } = require('child_process');
+import { trans } from "../src/utils/Language";
 
-interface FiveMPath { [key: string]: string }
-const FiveMPath: FiveMPath =require('../config/fivem.json').servers;
-const FiveMServerNames = Object.keys(FiveMPath);
+export interface FiveMPathInt { [key: string]: string }
+export const FiveMPath: FiveMPathInt = require('../config/fivem.json').servers;
+export const FiveMServerNames = Object.keys(FiveMPath);
 
-export async function StartFiveMServer(BtnName : string, message : any) {
-    // check if fivem server is already running.
+export async function StartFiveMServer(BtnName : string, interaction : ButtonInteraction) {
     BtnName = BtnName.replace('fivem-', ''); // remove mc- from button name
     const find = require('find-process')
     const t = await find('name', 'FXServer.exe', true);
-    if(t.length > 0) { message.reply({content: "FiveM server already running, stop server to start a new one"}); return }
+    if(t.length > 0) { interaction.reply({content: trans("fivem:already-running")}); return }
     const fs: any = require('fs'); // file system
-    if(FiveMPath[BtnName] == undefined) { message.reply({content:'Could find server path, please change server.json'}); return }
-    if(!fs.existsSync(FiveMPath[BtnName])) { message.reply('route for FiveM server is not found, please change route in servers.json'); return } // check route
-    else {message.reply({content:'starting '+BtnName})}
+    
+    if(FiveMPath[BtnName] == undefined) { interaction.reply({content: trans("fivem:not-found")}); return }
+    if(!fs.existsSync(FiveMPath[BtnName])) { interaction.reply({content: trans("fivem:not-found")}); return } // check route
+    else {
+      interaction.reply({content: trans("fivem:server-start").replace(':server', BtnName)})
+    }
+    
     var myShellScript = exec('start.bat', {cwd: FiveMPath[BtnName]});
     myShellScript.on('exit', function() {
-        console.log(BtnName+' FiveM server offline!')
+      interaction.followUp({content: trans("fivem:server-offline").replace(':server', BtnName)});
     });
-}
-
-export async function SelectFiveMServer(message: any) {
-    // check if servers available or max is exceeded.
-    if(FiveMServerNames.length === 0) { message.reply({content: "No Minecraft servers found, please change minecraft_servers.json"}); return }
-    if(FiveMServerNames.length > 5) { message.reply({content: "Mc Servers Exceeded (MAX 5), please change minecraft_servers.json"}); return }
-    const Embed = {
-        color: 6111187,
-        fields: [
-            {
-                name: "FiveM Server Selector",
-                value:'Please select a FiveM server',
-                inline: true
-            }
-        ],
-        thumbnail: {
-            url: 'https://logos-world.net/wp-content/uploads/2021/03/FiveM-Logo.png',
-        },
-    };
-
-    const row = new ActionRowBuilder();
-    FiveMServerNames.forEach(key => {
-        row.addComponents(
-            new ButtonBuilder()
-            .setCustomId('fivem-'+key)
-            .setLabel(key)
-            .setStyle(ButtonStyle.Primary)
-        )
-    });
-
-    message.reply({embeds: [Embed], components: [row]})
 }
 
 export async function StopFiveMServer(message: any) {

@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, ActionRowBuilder, ButtonBuilder, ButtonStyle, ActionRowData } from "discord.js";
+import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { trans } from "../src/utils/Language";
 import { HasEnoughDiskspace } from "../src/mc_cmds";
 import { GetStorage } from "../src/diskspace";
