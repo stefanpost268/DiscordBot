@@ -7,7 +7,7 @@
     "no-servers-found": "No Minecraft servers found, please change minecraft_servers.json",
     "server-already-running": "Mc server already running, stop server to start a new one",
     "starting-server": "Starting :server, please wait...",
-    "stop-server": "Stopping minecraft server!",
+    "stop-server": "Stopping minecraft server forcefully!",
     "server-offline": ":server is offline",
     "cant-find-start-bat": "Could not find start.bat in server configuration",
     "backup-route-not-found": "Could not create server backup, backup route is not defined",

@@ -46,21 +46,6 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
     })
 }
 
-export async function StopSurvival(message: any, trans: LangInt) {
-    const find = require('find-process')
-    const t = await find('name', 'java', true);
-    if(t.length === 0) { message.reply(trans('minecraft:no-server-running')); return }
-    else {
-        t.forEach((value: any) => {
-            if(value.name === 'java.exe') {
-                var exec = require('child_process').exec; // get terminal
-                var myShellScript = exec('taskkill /F /PID '+value.pid);
-            }
-        });
-        message.reply(trans('minecraft:stop-server'))
-    }
-}
-
 /**
  * Check if disk drives have enough space to run the server.
  */
