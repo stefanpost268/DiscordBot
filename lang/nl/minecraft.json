@@ -6,6 +6,11 @@
     "no-server-running": "Er zijn momenteel geen minecraft servers actief",
     "no-servers-found": "Geen Minecraft servers gevonden, wijzig minecraft_servers.json",
     "server-already-running": "Mc server is al actief, stop de server om een nieuwe te starten",
-    "starting-server": "Starten :server, even geduld...",
-    "stop-server": "Minecraft server is aan het afsluiten!"
+    "starting-server": "Mc server :server wordt gestart, even geduld...",
+    "stop-server": "Minecraft server is aan het afsluiten!",
+    "server-offline": ":server is afgesloten",
+    "cant-find-start-bat": "Kan start.bat niet vinden in de server configuratie",
+    "backup-route-not-found": "Kan geen server backup maken, backup route is niet gedefinieerd",
+    "backup-created": "De mc server :server is succesvol gebackupt",
+    "backup-failed": "Er is een fout opgetreden tijdens het maken van een backup van de server :server"
 }

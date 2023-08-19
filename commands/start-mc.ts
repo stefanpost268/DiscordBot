@@ -10,7 +10,7 @@ module.exports = {
     .setName("start-mc")
     .setDescription(trans("commands:mc-start")),
   async execute(interaction: any) {
-    await interaction.deferReply({ ephemeral: false });
+    await interaction.deferReply({ ephemeral: true });
 
     const MinecraftPath: McPath = require('../config/minecraft.json').servers;
     const McServerNames = Object.keys(MinecraftPath);

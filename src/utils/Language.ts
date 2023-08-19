@@ -3,6 +3,8 @@ import Backend from 'i18next-fs-backend';
 const { readdirSync, lstatSync } = require('fs')
 const { join } = require('path')
 
+export interface LangInt { (key: string): string }
+
 export function initLang() {
     Lang.use(Backend)
     .init({
