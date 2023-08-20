@@ -34,7 +34,8 @@
   "include": [
     "src/**/*",
     "./index.ts",
-    "Lang/**/*.json",   // include all .ts files in the lang directory and its subdirectories
+    "Lang/**/*.json",
+    "./config",  // include all .ts files in the lang directory and its subdirectories
     "./*.json",
      ".env.example",
     "./config/*",
@@ -42,6 +43,7 @@
   ],
   "exclude": [
     "node_modules",
+    "./config/*",
     "./tsconfig.json",
   ]
 }

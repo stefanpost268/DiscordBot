@@ -1,9 +1,7 @@
 import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { trans } from "../src/utils/Language";
-import { HasEnoughDiskspace } from "../src/mc_cmds";
+import { HasConfigFile, GetConfigFile, HasEnoughDiskspace, McPath } from "../src/mc_cmds";
 import { GetStorage } from "../src/diskspace";
-
-interface McPath { [key: string]: string }
 
 module.exports = {
   data: async () => {
@@ -14,8 +12,15 @@ module.exports = {
   },
   async execute(interaction: any) {
     await interaction.deferReply({ ephemeral: true });
+    
+    if(!HasConfigFile("minecraft")) {
+      interaction.editReply(trans('config:config-not-found').replace(':name', "minecraft")); return;
+    }
 
-    const MinecraftPath: McPath = require('../config/minecraft.json').servers;
+    const CONFIG = GetConfigFile("minecraft");
+    if(!("servers" in CONFIG)) { interaction.editReply(trans('minecraft:no-servers-found')); return; }
+    
+    const MinecraftPath: McPath = CONFIG.servers as McPath;
     const McServerNames = Object.keys(MinecraftPath);
 
     if(McServerNames.length === 0) { interaction.editReply(trans('minecraft:no-servers-found')); return }
