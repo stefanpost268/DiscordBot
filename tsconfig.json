@@ -36,7 +36,9 @@
     "./index.ts",
     "Lang/**/*.json",   // include all .ts files in the lang directory and its subdirectories
     "./*.json",
-    ".env.example"
+     ".env.example",
+    "./config/*",
+    "./commands/*"
   ],
   "exclude": [
     "node_modules",
