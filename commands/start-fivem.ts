@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { trans } from "../src/utils/Language";
-import { FiveMServerNames } from "../src/fivem_cmds";
+import { FivemPath } from "../src/fivem_cmds";
+import { HasConfigFile, GetConfigFile } from "../Service/ConfigService";
 
 module.exports = {
   data: async () => {
@@ -11,6 +12,16 @@ module.exports = {
   },
   async execute(interaction: any) {
     await interaction.deferReply({ephemeral: true});
+
+    if(!HasConfigFile("fivem")) {
+      interaction.editReply(trans('config:config-not-found').replace(':name', "fiveM")); return;
+    }
+
+    const CONFIG = GetConfigFile("fivem");
+    if(!("servers" in CONFIG)) { interaction.editReply(trans('fivem:no-servers-found')); return; }
+
+    const FiveMPath: FivemPath = CONFIG.servers as FivemPath;
+    const FiveMServerNames = Object.keys(FiveMPath);
 
     if(FiveMServerNames.length === 0) { interaction.editReply({content: trans("fivem:no-servers-found")}); return }
     if(FiveMServerNames.length > 5) { interaction.editReply({content: trans("fivem:max-servers-defined")}); return }

@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
+import { HasEnoughDiskspace, McPath } from "../src/mc_cmds";
 import { trans } from "../src/utils/Language";
-import { HasConfigFile, GetConfigFile, HasEnoughDiskspace, McPath } from "../src/mc_cmds";
 import { GetStorage } from "../src/diskspace";
 
 module.exports = {
