@@ -30,16 +30,17 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
 
     if (MinecraftPath[BtnName] == undefined || !fs.existsSync(MinecraftPath[BtnName])) { 
         interaction.reply(trans('minecraft:cant-find-server-file')); return ;
-    } else if (!DIR_FILES.includes('start.bat')) {
-        interaction.reply(trans('minecraft:cant-find-start-bat')); return ;
+    } else if (!DIR_FILES.includes('start.sh')) {
+        interaction.reply(trans('minecraft:cant-find-start-sh')); return ;
     } else {
         interaction.reply(trans('minecraft:starting-server').replace(':server', BtnName))
     }
 
     // start survival 
-    var exec = require('child_process').exec; // get terminal
-    var myShellScript = exec('start.bat', {cwd: MinecraftPath[BtnName]});
-    
+    var { spawn } = require('child_process'); // get terminal
+
+    const myShellScript = spawn('sh', ['start.sh'], {cwd: MinecraftPath[BtnName]});
+
     // on server shutdown.
     myShellScript.on('exit', function() {
         interaction.followUp(trans("minecraft:server-offline").replace(':server', BtnName));

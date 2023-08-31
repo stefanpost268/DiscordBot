@@ -9,7 +9,7 @@
     "starting-server": "Mc server :server wordt gestart, even geduld...",
     "stop-server": "Minecraft server is wordt geforceerd afgesloten!",
     "server-offline": ":server is afgesloten",
-    "cant-find-start-bat": "Kan start.bat niet vinden in de server configuratie",
+    "cant-find-start-sh": "Kan start.sh niet vinden in de server configuratie",
     "backup-route-not-found": "Kan geen server backup maken, backup route is niet gedefinieerd",
     "backup-created": "De mc server :server is succesvol gebackupt",
     "backup-failed": "Er is een fout opgetreden tijdens het maken van een backup van de server :server"

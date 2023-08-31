@@ -31,7 +31,7 @@ export async function StartFiveMServer(BtnName : string, interaction : ButtonInt
   }
   
   // start server.
-  var myShellScript = exec('start.bat', {cwd: FiveMPath[BtnName]});
+  var myShellScript = exec('start.sh', {cwd: FiveMPath[BtnName]});
   myShellScript.on('exit', function() {
     interaction.followUp({content: trans("fivem:server-offline").replace(':server', BtnName)});
   });

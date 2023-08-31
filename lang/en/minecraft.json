@@ -9,7 +9,7 @@
     "starting-server": "Starting :server, please wait...",
     "stop-server": "Stopping minecraft server forcefully!",
     "server-offline": ":server is offline",
-    "cant-find-start-bat": "Could not find start.bat in server configuration",
+    "cant-find-start-sh": "Could not find start.sh in server configuration",
     "backup-route-not-found": "Could not create server backup, backup route is not defined",
     "backup-created": "The mc server :server has been backed up successfully",
     "backup-failed": "An error occurred while backing up the server :server"
