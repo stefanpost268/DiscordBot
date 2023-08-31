@@ -11,9 +11,6 @@ module.exports = {
         .setDescription(desc)
       },
 	async execute(interaction: ChatInputCommandInteraction) {
-
-        interaction.deferReply({ephemeral: true});
-
         const disks = await GetStorage(interaction, trans, 'auto') // get storage & automatic format disk size.
         if(disks === false) { return }
 
@@ -41,7 +38,7 @@ module.exports = {
             },
             timestamp: new Date().toISOString()
         };
-        
-        interaction.editReply({embeds: [Embed]})
+
+        interaction.reply({ embeds: [Embed], ephemeral: true }); // Set the same visibility as deferred reply
 	},
 };
