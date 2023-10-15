@@ -4,5 +4,6 @@
     "mc-start": "Select a minecraft server to start",
     "fivem-stop": "Stop fivem server",
     "mc-stop": "Warning: this function will forcefully stop the server, you might lose progress.",
-    "storage": "Get current storage"
+    "storage": "Get current storage",
+    "memory": "Get current memory info"
 }
