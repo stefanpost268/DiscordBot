@@ -38,5 +38,7 @@ After installing the node packages, you can run the application using the follow
 - `node index.js`
 
 # Future features:
-- [ ] Support for running in Linux/MacOs.
+- [ x ] Support for running in Linux/MacOs.
+- [ x ] CPU info support.
+- [ x ] MEMORY info support.
 - [ ] Rsync backup support.

@@ -5,5 +5,6 @@
     "fivem-stop": "Stop FiveM-server",
     "mc-stop": "Waarschuwing: deze functie zal de server geforceerd afsluiten, je kunt voortgang verliezen.",
     "storage": "Huidige opslag weergeven server",
-    "memory": "Huidige geheugen ophalen"
+    "memory": "Huidige geheugen ophalen",
+    "cpu": "Huidige cpu info ophalen"
 }

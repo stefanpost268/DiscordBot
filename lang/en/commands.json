@@ -5,5 +5,6 @@
     "fivem-stop": "Stop fivem server",
     "mc-stop": "Warning: this function will forcefully stop the server, you might lose progress.",
     "storage": "Get current storage",
-    "memory": "Get current memory info"
+    "memory": "Get current memory info",
+    "cpu": "Get current cpu info"
 }
