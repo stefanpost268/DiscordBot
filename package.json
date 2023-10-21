@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon index.ts --watch .env --watch .",
     "build": "tsc",
-    "start": "node index.js"
+    "start": "node index.js",
+    "deploy": "node deploy.js"
   },
   "keywords": [],
   "author": "",
