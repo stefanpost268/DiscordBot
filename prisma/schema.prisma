@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model glucose {
+  id     Int      @id @default(autoincrement())
+  mmol_l Float    @map("mmol/l") @db.Float
+  mg_dl  Int      @map("mg/dl")
+  time   DateTime @unique(map: "Date") @db.DateTime(0)
+}
+
+model user {
+  id        String    @id @map("id")
+  username  String    @map("username")
+  created_at DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updated_at DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+}
