@@ -41,4 +41,7 @@ After installing the node packages, you can run the application using the follow
 - [ x ] Support for running in Linux/MacOs.
 - [ x ] CPU info support.
 - [ x ] MEMORY info support.
+- [ x ] Auto deployment.
+- [ ] Database migrations.
+- [ ] User Profiles.
 - [ ] Rsync backup support.
