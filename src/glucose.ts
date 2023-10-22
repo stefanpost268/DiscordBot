@@ -38,7 +38,7 @@ export function MessageFormat(glucose: number, sensitivity: number, trans: (key:
 export function getGlucose(trans: (key: string) => string): Promise<GlucoseRecord> {
   return new Promise<GlucoseRecord>((resolve, reject) => {
       const connection = createConnection({
-        host: process.env.DB_HOST,
+        host: process.env.DB_URL,
         user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
         database: process.env.DB_NAME,
