@@ -1,0 +1,9 @@
+{
+    "connected-bot": "Discord bot connected",
+    "registered-commands": "Registered commands",
+    "guild-id-undefined": "Guild ID is undefined",
+    "not-permitted": "You are not allowed to use this command",
+    "db-connect-error": "Cannot connect to database, please contact administrator",
+    "db-query-error": "Cannot run database query, please contact administrator",
+    "low-disk-space": "Servers Storage Under :amount, please contact admin!"
+}

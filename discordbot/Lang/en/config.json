@@ -1,0 +1,3 @@
+{
+    "config-not-found": "No config file found for :name, please create config to use this function"
+}

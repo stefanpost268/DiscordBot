@@ -1,0 +1,16 @@
+{
+    "cant-find-server-file": "Kan server pad niet vinden, wijzig server.json",
+    "max-servers-defined": "Mc Servers Overschreden (MAX 5), wijzig minecraft.json",
+    "mc-server-selector-description": "Selecteer een minecraft server",
+    "mc-server-selector-title": "MC server selectie",
+    "no-server-running": "Er zijn momenteel geen minecraft servers actief",
+    "no-servers-found": "Geen Minecraft servers gevonden, voeg een server toe",
+    "server-already-running": "Mc server is al actief, stop de server om een nieuwe te starten",
+    "starting-server": "Mc server :server wordt gestart, even geduld...",
+    "stop-server": "Minecraft server is wordt geforceerd afgesloten!",
+    "server-offline": ":server is afgesloten",
+    "cant-find-start-sh": "Kan start.sh niet vinden in de server configuratie",
+    "backup-route-not-found": "Kan geen server backup maken, backup route is niet gedefinieerd",
+    "backup-created": "De mc server :server is succesvol gebackupt",
+    "backup-failed": "Er is een fout opgetreden tijdens het maken van een backup van de server :server"
+}
