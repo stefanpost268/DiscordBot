@@ -50,7 +50,7 @@ export default class CpuService {
      */
     static getManuFacturerLogo(manufacturer: string): string {
         switch(manufacturer) {
-            case "intel": return "https://upload.wikimedia.org/wikipedia/en/2/28/Intel_Core_2023_logo.png";
+            case "intel": return "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Intel_Inside_Logo_%282020%29.svg/1200px-Intel_Inside_Logo_%282020%29.svg.png";
             case "amd": return "https://seeklogo.com/images/A/amd-logo-59E15B5EB9-seeklogo.com.png"
             default: return "https://cdn.pixabay.com/photo/2017/02/27/18/23/cpu-2103856_1280.png"
         }
