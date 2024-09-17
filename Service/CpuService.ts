@@ -42,7 +42,7 @@ export default class CpuService {
             return "amd";
         }
 
-        return "unkown";
+        return "unknown";
     }
 
     /**
