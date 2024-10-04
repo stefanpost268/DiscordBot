@@ -42,3 +42,4 @@ After installing the node packages, you can run the application using the follow
 - [ x ] CPU info support.
 - [ x ] MEMORY info support.
 - [ ] Rsync backup support.
+- [ ] Managing mc servers in docker.
