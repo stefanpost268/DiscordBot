@@ -44,6 +44,11 @@ export class DockerObject {
         return Math.floor((new Date().getTime() - this.started.getTime()) / 1000);
     }
 
+    /**
+     * Run command inside the container
+     * @param command 
+     * @returns 
+     */
     public runInContainer(command: string): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             const process = spawn('docker', ['exec', this.name, '/usr/local/bin/rcon-cli', command]);
@@ -63,6 +68,23 @@ export class DockerObject {
                     resolve(output);
                 } else {
                     reject(`Process exited with code ${code}`);
+                }
+            });
+        });
+    }
+
+    /**
+     * Restart the docker container
+     */
+    public restart(): Promise<boolean> {
+        return new Promise<boolean>((resolve, reject) => {
+            const process = spawn('docker', ['container', 'restart', this.name]);
+
+            process.on('close', (code: any) => {
+                if (code === 0) {
+                    resolve(true);
+                } else {
+                    reject(false);
                 }
             });
         });
