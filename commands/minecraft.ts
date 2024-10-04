@@ -3,12 +3,11 @@ import { trans } from "../src/utils/Language";
 import { McPath } from "../src/mc_cmds";
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
 
-
 module.exports = {
     data: async () => {
-        const desc = await trans("commands:mc-status");
+        const desc = await trans("commands:minecraft");
         return new SlashCommandBuilder()
-        .setName("status-mc")
+        .setName("minecraft")
         .setDescription(desc)
     },
     async execute(interaction: any) {
