@@ -20,5 +20,6 @@
     "cant-find-start-sh": "Kan start.sh niet vinden in de server configuratie",
     "backup-route-not-found": "Kan geen server backup maken, backup route is niet gedefinieerd",
     "backup-created": "De mc server :server is succesvol gebackupt",
-    "backup-failed": "Er is een fout opgetreden tijdens het maken van een backup van de server :server"
+    "backup-failed": "Er is een fout opgetreden tijdens het maken van een backup van de server :server",
+    "restart-server": "De server :server wordt opnieuw opgestart, even geduld..."
 }

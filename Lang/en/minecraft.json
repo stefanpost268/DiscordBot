@@ -20,5 +20,6 @@
     "cant-find-start-sh": "Could not find start.sh in server configuration",
     "backup-route-not-found": "Could not create server backup, backup route is not defined",
     "backup-created": "The mc server :server has been backed up successfully",
-    "backup-failed": "An error occurred while backing up the server :server"
+    "backup-failed": "An error occurred while backing up the server :server",
+    "restart-server": "Restarting :server, please wait..."
 }
