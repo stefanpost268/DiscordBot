@@ -8,53 +8,28 @@ import { Docker } from "../Helper/Docker";
 export interface McPath { [key: string]: string }
 
 export async function StartSurvival(BtnName : string, interaction : ButtonInteraction, trans: LangInt) {
-    // check if there is a config
-    if(!HasConfigFile("minecraft")) {
-        interaction.editReply(trans('config:config-not-found').replace(':name', "minecraft")); return;
+    await interaction.deferReply({ ephemeral: true });
+
+    const name = BtnName.replace('mc-start-', ''); // remove mc-start- from button name
+    const docker = new Docker();
+
+    try {
+        await docker.LoadContainer(name);
+    } catch (error) {
+        interaction.editReply("An error occurred while trying to start the server.");
+        return;
     }
 
-    const CONFIG = GetConfigFile("minecraft");
-    if(!("servers" in CONFIG)) { interaction.editReply(trans('minecraft:no-servers-found')); return; }
-
-    const MinecraftPath: McPath = CONFIG.servers as McPath;
-
-    // check if there is already a mc server running.
-    BtnName = BtnName.replace('mc-start-', ''); // remove mc-start- from button name
-    const find = require('find-process')
-    const t = await find('name', 'java', true);
-    if(t.length > 0) {
-        interaction.reply({ content: trans('minecraft:server-already-running'), ephemeral: true}); return
-    }
-    
-    // check if server file exist
-    const DIR_FILES = fs.readdirSync(MinecraftPath[BtnName]); // get all files in server folder
-
-    if (MinecraftPath[BtnName] == undefined || !fs.existsSync(MinecraftPath[BtnName])) { 
-        interaction.reply(trans('minecraft:cant-find-server-file')); return ;
-    } else if (!DIR_FILES.includes('start.sh')) {
-        interaction.reply(trans('minecraft:cant-find-start-sh')); return ;
-    } else {
-        interaction.reply(trans('minecraft:starting-server').replace(':server', BtnName))
+    if(docker.Container().isRunning()) {
+        interaction.editReply(trans("minecraft:server-already-running"));
+        return;
     }
 
-    // start survival 
-    var { spawn } = require('child_process'); // get terminal
+    const result = docker.Container().start();
 
-    const myShellScript = spawn('sh', ['start.sh'], {cwd: MinecraftPath[BtnName]});
+    result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
 
-    // on server shutdown.
-    myShellScript.on('exit', function() {
-        interaction.followUp(trans("minecraft:server-offline").replace(':server', BtnName));
-        
-        BackupSurvival(BtnName, fs, trans)
-        .then((message: string) => {
-            interaction.followUp(message);
-        })
-        .catch((err: string) => {
-            console.log(err);
-            interaction.followUp(err);
-        });
-    })
+    interaction.editReply(trans("minecraft:starting-server").replace(':server', name));
 }
 
 export async function StopSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) { 
@@ -147,17 +122,24 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
     const row = new ActionRowBuilder<ButtonBuilder>();
     row.addComponents(
         new ButtonBuilder()
-        .setCustomId("mc-stop-" + name)
-        .setLabel("Stop Server")
-        .setStyle(ButtonStyle.Danger)
-    );
+        .setCustomId("mc-start-" + name)
+        .setLabel("Start")
+        .setStyle(ButtonStyle.Success)
+    )
 
     row.addComponents(
         new ButtonBuilder()
         .setCustomId("mc-restart-" + name)
-        .setLabel("Restart Server")
+        .setLabel("Restart")
         .setStyle(ButtonStyle.Primary)
     )
+
+    row.addComponents(
+        new ButtonBuilder()
+        .setCustomId("mc-stop-" + name)
+        .setLabel("Stop")
+        .setStyle(ButtonStyle.Danger)
+    );
 
     interaction.editReply({ embeds: [Embed], components: [row]});
 }
