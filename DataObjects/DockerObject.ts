@@ -74,11 +74,22 @@ export class DockerObject {
     }
 
     /**
-     * Restart the docker container
+     * Start docker container.
+     */
+    public start(): Promise<boolean> {
+        return this.executeContainerAction('start');
+    }
+
+    /**
+     * Restart the docker container.
      */
     public restart(): Promise<boolean> {
+        return this.executeContainerAction('restart');
+    }
+
+    private executeContainerAction(command: string): Promise<boolean> {
         return new Promise<boolean>((resolve, reject) => {
-            const process = spawn('docker', ['container', 'restart', this.name]);
+            const process = spawn('docker', ['container', command, this.name]);
 
             process.on('close', (code: any) => {
                 if (code === 0) {
