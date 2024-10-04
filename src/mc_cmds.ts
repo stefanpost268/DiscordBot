@@ -58,21 +58,26 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
 }
 
 export async function StopSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) { 
+    await interaction.deferReply({ ephemeral: true });
     const name = BtnName.replace('mc-stop-', '');
-
+    const shutdownTimer = 25;
     let docker = new Docker();
 
     try {
         await docker.LoadContainer(name);
     } catch(error) {
-        interaction.reply("An error occurred while trying to stop the server.");
+        interaction.editReply("An error occurred while trying to stop the server.");
         return;
     }
 
-    interaction.reply("Stopping server " + name);
-    docker.Container().runInContainer('say Server stopping in 10 seconds (requested by ' + interaction.user.username + ")");
+    interaction.editReply(trans("minecraft:stop-server").replace(':server', name));
+    docker.Container().runInContainer("say " + 
+        trans("minecraft:stop-server-rcon")
+        .replace(":seconds", shutdownTimer.toString())
+        .replace(":user", interaction.user.username)
+    );
     
-    setTimeout(() => {docker.Container().runInContainer('stop'); }, 10000);
+    setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
 }
 
 export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
