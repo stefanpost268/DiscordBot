@@ -35,6 +35,7 @@ export class Docker {
                     const data = JSON.parse(output)[0];
 
                     resolve(new DockerObject(
+                        name,
                         data["State"]["Status"],
                         new Date(data["State"]["StartedAt"]),
                         new Date(data["State"]["FinishedAt"])

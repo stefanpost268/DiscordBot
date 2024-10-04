@@ -1,4 +1,4 @@
-import { ButtonInteraction } from "discord.js";
+import { ActionRowBuilder, ButtonInteraction, ButtonBuilder, ButtonStyle } from "discord.js";
 import { LangInt } from "./utils/Language";
 import { Storage } from "./diskspace";
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
@@ -57,6 +57,24 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
     })
 }
 
+export async function StopSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) { 
+    const name = BtnName.replace('mc-stop-', '');
+
+    let docker = new Docker();
+
+    try {
+        await docker.LoadContainer(name);
+    } catch(error) {
+        interaction.reply("An error occurred while trying to stop the server.");
+        return;
+    }
+
+    interaction.reply("Stopping server " + name);
+    docker.Container().runInContainer('say Server stopping in 10 seconds (requested by ' + interaction.user.username + ")");
+    
+    setTimeout(() => {docker.Container().runInContainer('stop'); }, 10000);
+}
+
 export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
     await interaction.deferReply({ ephemeral: true });
 
@@ -96,7 +114,16 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
         },
     };
 
-    interaction.editReply({ embeds: [Embed] });
+    const row = new ActionRowBuilder<ButtonBuilder>();
+    row.addComponents(
+        new ButtonBuilder()
+        .setCustomId("mc-stop-" + name)
+        .setLabel("Stop Server")
+        .setStyle(ButtonStyle.Danger)
+    );
+
+    interaction.editReply({ embeds: [Embed], components: [row]});
+    // docker.Container().runInContainer('say Server status requested by ' + interaction.user.username);
 }
 
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
