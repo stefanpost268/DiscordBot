@@ -74,21 +74,21 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
     const startDate = new Date(docker.Container().started);
     let embedFields = [];
 
-    if (docker.Container().status === "running") {
+    if (docker.Container().isRunning()) {
         const runningTime = Math.floor((currentDate.getTime() - startDate.getTime()) / 1000); // in seconds
         embedFields = [
             { name: "Status", value: "Running", inline: true },
-            { name: "Start Date", value: startDate.toUTCString(), inline: true },
-            { name: "Running For", value: `${runningTime} seconds`, inline: true }
+            { name: "Start Date", value: docker.Container().startDate(), inline: true },
+            { name: "Running For", value: `${docker.Container().runTime()} seconds`, inline: true }
         ];
     } else {
         const finishDate = new Date(docker.Container().stopped);
         const totalTimeRun = Math.floor((finishDate.getTime() - startDate.getTime()) / 1000); // in seconds
         embedFields = [
             { name: "Status", value: "Stopped", inline: true },
-            { name: "Started at", value: startDate.toUTCString(), inline: true },
+            { name: "Started at", value: docker.Container().startDate(), inline: true },
             { name: "Stopped at", value: new Date(docker.Container().stopped).toUTCString(), inline: true },
-            { name: "Total Time Run", value: `${totalTimeRun} seconds`, inline: true }
+            { name: "Total Time Run", value: `${docker.Container().runTime()} seconds`, inline: true }
         ];
     }
 

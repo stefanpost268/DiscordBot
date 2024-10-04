@@ -1,15 +1,42 @@
 export class DockerObject {
-    public name: string;
     public status: string;
-    public health: string;
     public started: Date;
     public stopped: Date;
 
-    constructor(name: string, status: string, health: string, started: Date, stopped: Date) {
-        this.name = name;
+    constructor(status: string, started: Date, stopped: Date) {
         this.status = status;
-        this.health = health;
         this.started = started;
         this.stopped = stopped;
+    }
+
+    /**
+     * Check if the container is running
+     */
+    public isRunning(): boolean {
+        return this.status === "running";
+    }
+
+    /**
+     * Get the date the container was started
+     */
+    public startDate(): string
+    {
+        return this.started.toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' });
+    }
+
+    /**
+     * Get the date the container was stopped
+     */
+    public stopDate(): string
+    {
+        return this.stopped.toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' });
+    }
+
+    /**
+     * Run time in seconds
+     */
+    public runTime(): number
+    {
+        return Math.floor((new Date().getTime() - this.started.getTime()) / 1000);
     }
 }
