@@ -53,7 +53,7 @@ module.exports = {
     McServerNames.forEach(key => {
         row.addComponents(
             new ButtonBuilder()
-            .setCustomId('mc-'+key)
+            .setCustomId('mc-start-'+key)
             .setLabel(key)
             .setStyle(ButtonStyle.Primary)
         )

@@ -3,6 +3,7 @@ import { LangInt } from "./utils/Language";
 import { Storage } from "./diskspace";
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
 import fs from 'fs';
+import { Docker } from "../Helper/Docker";
 
 export interface McPath { [key: string]: string }
 
@@ -18,7 +19,7 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
     const MinecraftPath: McPath = CONFIG.servers as McPath;
 
     // check if there is already a mc server running.
-    BtnName = BtnName.replace('mc-', ''); // remove mc- from button name
+    BtnName = BtnName.replace('mc-start-', ''); // remove mc-start- from button name
     const find = require('find-process')
     const t = await find('name', 'java', true);
     if(t.length > 0) {
@@ -54,6 +55,53 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
             interaction.followUp(err);
         });
     })
+}
+
+export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
+    await interaction.deferReply({ ephemeral: true });
+
+    const docker = new Docker();
+    const name = BtnName.replace('mc-status-', '');
+
+    const containerInfo = await docker.getDockerContainer(name);
+
+    if (containerInfo === null) {
+        interaction.editReply("Server not found");
+        return;
+    }
+
+    const state = containerInfo.status;
+    const currentDate = new Date();
+    const startDate = new Date(containerInfo.started);
+    let embedFields = [];
+
+    if (state === "running") {
+        const runningTime = Math.floor((currentDate.getTime() - startDate.getTime()) / 1000); // in seconds
+        embedFields = [
+            { name: "Status", value: "Running", inline: true },
+            { name: "Start Date", value: startDate.toUTCString(), inline: true },
+            { name: "Running For", value: `${runningTime} seconds`, inline: true }
+        ];
+    } else {
+        const finishDate = new Date(containerInfo.stopped);
+        const totalTimeRun = Math.floor((finishDate.getTime() - startDate.getTime()) / 1000); // in seconds
+        embedFields = [
+            { name: "Status", value: "Stopped", inline: true },
+            { name: "Started at", value: startDate.toUTCString(), inline: true },
+            { name: "Stopped at", value: new Date(containerInfo.stopped).toUTCString(), inline: true },
+            { name: "Total Time Run", value: `${totalTimeRun} seconds`, inline: true }
+        ];
+    }
+
+    const Embed = {
+        color: 6111187,
+        fields: embedFields,
+        thumbnail: {
+            url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
+        },
+    };
+
+    interaction.editReply({ embeds: [Embed] });
 }
 
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
