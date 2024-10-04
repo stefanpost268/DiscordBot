@@ -70,6 +70,10 @@ export async function StopSurvival(BtnName: string, interaction: ButtonInteracti
         return;
     }
 
+    if(!docker.Container().isRunning()) {
+        interaction.editReply(trans("minecraft:server-already-running"));
+    }
+
     interaction.editReply(trans("minecraft:stop-server").replace(':server', name));
     docker.Container().runInContainer("say " + 
         trans("minecraft:stop-server-rcon")
