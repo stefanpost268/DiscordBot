@@ -60,22 +60,21 @@ export async function StartSurvival(BtnName : string, interaction : ButtonIntera
 export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
     await interaction.deferReply({ ephemeral: true });
 
-    const docker = new Docker();
     const name = BtnName.replace('mc-status-', '');
+    let docker = new Docker();
 
-    const containerInfo = await docker.getDockerContainer(name);
-
-    if (containerInfo === null) {
-        interaction.editReply("Server not found");
+    try {
+        await docker.LoadContainer(name);
+    } catch(error) {
+        interaction.editReply("An error occurred while trying to get the server status.");
         return;
     }
 
-    const state = containerInfo.status;
     const currentDate = new Date();
-    const startDate = new Date(containerInfo.started);
+    const startDate = new Date(docker.Container().started);
     let embedFields = [];
 
-    if (state === "running") {
+    if (docker.Container().status === "running") {
         const runningTime = Math.floor((currentDate.getTime() - startDate.getTime()) / 1000); // in seconds
         embedFields = [
             { name: "Status", value: "Running", inline: true },
@@ -83,12 +82,12 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
             { name: "Running For", value: `${runningTime} seconds`, inline: true }
         ];
     } else {
-        const finishDate = new Date(containerInfo.stopped);
+        const finishDate = new Date(docker.Container().stopped);
         const totalTimeRun = Math.floor((finishDate.getTime() - startDate.getTime()) / 1000); // in seconds
         embedFields = [
             { name: "Status", value: "Stopped", inline: true },
             { name: "Started at", value: startDate.toUTCString(), inline: true },
-            { name: "Stopped at", value: new Date(containerInfo.stopped).toUTCString(), inline: true },
+            { name: "Stopped at", value: new Date(docker.Container().stopped).toUTCString(), inline: true },
             { name: "Total Time Run", value: `${totalTimeRun} seconds`, inline: true }
         ];
     }
