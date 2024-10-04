@@ -4,6 +4,7 @@
     "mc-start": "Selecteer een Minecraft-server om te starten",
     "fivem-stop": "Stop FiveM-server",
     "mc-stop": "Waarschuwing: deze functie zal de server geforceerd afsluiten, je kunt voortgang verliezen.",
+    "mc-status": "Toon de status van een Minecraft-server",
     "storage": "Huidige opslag weergeven server",
     "memory": "Huidige geheugen ophalen",
     "cpu": "Huidige cpu info ophalen"
