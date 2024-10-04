@@ -70,31 +70,27 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
         return;
     }
 
-    const currentDate = new Date();
-    const startDate = new Date(docker.Container().started);
-    let embedFields = [];
+    let embedFields = "";
+    const status = docker.Container().isRunning();
+    embedFields += "***"+trans('minecraft:server-status').replace(":server", name) + "***\n";
+    embedFields += trans('minecraft:server-status-' + (status ? "running" : "offline")) + "\n\n";
 
-    if (docker.Container().isRunning()) {
-        const runningTime = Math.floor((currentDate.getTime() - startDate.getTime()) / 1000); // in seconds
-        embedFields = [
-            { name: "Status", value: "Running", inline: true },
-            { name: "Start Date", value: docker.Container().startDate(), inline: true },
-            { name: "Running For", value: `${docker.Container().runTime()} seconds`, inline: true }
-        ];
-    } else {
-        const finishDate = new Date(docker.Container().stopped);
-        const totalTimeRun = Math.floor((finishDate.getTime() - startDate.getTime()) / 1000); // in seconds
-        embedFields = [
-            { name: "Status", value: "Stopped", inline: true },
-            { name: "Started at", value: docker.Container().startDate(), inline: true },
-            { name: "Stopped at", value: new Date(docker.Container().stopped).toUTCString(), inline: true },
-            { name: "Total Time Run", value: `${docker.Container().runTime()} seconds`, inline: true }
-        ];
+    embedFields += "***" + trans('minecraft:server-started-at') + "***\n";
+    embedFields += docker.Container().startDate() + "\n\n";
+
+    if (!docker.Container().isRunning()) {
+        embedFields += "***"+ trans('minecraft:server-stopped-at') + "***\n";
+        embedFields += docker.Container().stopDate() + "\n\n";
     }
+
+    embedFields += "***" + trans('minecraft:server-runtime') + "***\n";
+    embedFields += docker.Container().runTime() + " " + trans("server:seconds") + "\n\n";
 
     const Embed = {
         color: 6111187,
-        fields: embedFields,
+        fields: [
+            { name: "", value: embedFields, inline: true },
+        ],
         thumbnail: {
             url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
         },
