@@ -3,6 +3,7 @@
     "max-servers-defined": "Mc Servers Exceeded (MAX 5), please change minecraft.json",
     "mc-server-selector-description": "Please select a minecraft server",
     "mc-server-selector-title": "MC Server Selector",
+    "mc-server-status-selector-title": "MC server status Selector",
     "no-server-running": "There are no minecraft servers running at the moment",
     "no-servers-found": "No Minecraft servers found, please change minecraft.json",
     "server-already-running": "Mc server already running, stop server to start a new one",

@@ -3,6 +3,7 @@
     "max-servers-defined": "Mc Servers Overschreden (MAX 5), wijzig minecraft.json",
     "mc-server-selector-description": "Selecteer een minecraft server",
     "mc-server-selector-title": "MC server selectie",
+    "mc-server-status-selector-title": "MC server status selectie",
     "no-server-running": "Er zijn momenteel geen minecraft servers actief",
     "no-servers-found": "Geen Minecraft servers gevonden, voeg een server toe",
     "server-already-running": "Mc server is al actief, stop de server om een nieuwe te starten",
