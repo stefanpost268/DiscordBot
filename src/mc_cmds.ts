@@ -72,6 +72,7 @@ export async function StopSurvival(BtnName: string, interaction: ButtonInteracti
 
     if(!docker.Container().isRunning()) {
         interaction.editReply(trans("minecraft:server-already-running"));
+        return;
     }
 
     interaction.editReply(trans("minecraft:stop-server").replace(':server', name));
@@ -82,6 +83,26 @@ export async function StopSurvival(BtnName: string, interaction: ButtonInteracti
     );
     
     setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
+}
+
+export async function RestartSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
+    await interaction.deferReply({ ephemeral: false });
+
+    const name = BtnName.replace('mc-restart-', '');
+    let docker = new Docker();
+
+    try {
+        await docker.LoadContainer(name);
+    } catch(error) {
+        interaction.editReply("An error occurred while trying to restart the server.");
+        return;
+    }
+
+    const result = docker.Container().restart()
+
+    result.catch(() => interaction.editReply("An error occurred while trying to restart the server."));
+
+    interaction.editReply(trans("minecraft:restart-server").replace(':server', name));
 }
 
 export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
@@ -131,8 +152,14 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
         .setStyle(ButtonStyle.Danger)
     );
 
+    row.addComponents(
+        new ButtonBuilder()
+        .setCustomId("mc-restart-" + name)
+        .setLabel("Restart Server")
+        .setStyle(ButtonStyle.Primary)
+    )
+
     interaction.editReply({ embeds: [Embed], components: [row]});
-    // docker.Container().runInContainer('say Server status requested by ' + interaction.user.username);
 }
 
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
