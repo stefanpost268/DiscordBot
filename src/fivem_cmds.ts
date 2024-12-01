@@ -17,7 +17,7 @@ export async function StartFiveMServer(BtnName : string, interaction : ButtonInt
   const FiveMPath: FivemPath = CONFIG.servers as FivemPath;
 
   // check if FXServer server is running.
-  BtnName = BtnName.replace('fivem-', ''); // remove mc- from button name
+  BtnName = BtnName.replace('fivem-', ''); // remove fivem- from button name
   const find = require('find-process')
   const t = await find('name', 'FXServer.exe', true);
   if(t.length > 0) { interaction.reply({content: trans("fivem:already-running")}); return }
