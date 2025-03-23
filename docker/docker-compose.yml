@@ -1,0 +1,16 @@
+services:
+  discordbot:
+    build:
+      context: ..
+      dockerfile: docker/DockerFile
+    container_name: discordbot
+    working_dir: /usr/src/app
+    command: node dist/index.js
+    environment:
+      - NODE_ENV=production
+    env_file:
+      - ./.env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./config:/usr/src/app/config
