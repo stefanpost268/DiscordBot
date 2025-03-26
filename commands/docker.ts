@@ -7,6 +7,7 @@ const docker = new Docker(); // Initialize Dockerode instance
 module.exports = {
   data: async () => {
     const descNodeList = await trans("commands:docker-node-list");
+    const descNodeJoin = await trans("commands:docker-node-join");
     return new SlashCommandBuilder()
       .setName("docker")
       .setDescription("Docker-related commands")
@@ -19,6 +20,11 @@ module.exports = {
               .setName("list")
               .setDescription(descNodeList)
           )
+          .addSubcommand((subcommand) =>
+            subcommand
+              .setName("join")
+              .setDescription(descNodeJoin)
+          )
       );
   },
   async execute(interaction: ChatInputCommandInteraction) {
@@ -29,6 +35,10 @@ module.exports = {
 
     if(subcommandGroup === "node" && subcommand === "list") {
       return await getNodes(interaction);
+    }
+
+    if(subcommandGroup === "node" && subcommand === "join") {
+      return await joinNodes(interaction);
     }
 
     return interaction.editReply("Invalid subcommand.");
@@ -74,6 +84,29 @@ async function getNodes(interaction: ChatInputCommandInteraction) {
     },
     footer: {
       text: "Docker Node List",
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  interaction.editReply({ embeds: [embed] });
+}
+
+async function joinNodes(interaction: ChatInputCommandInteraction) {
+  const swarmInfo = await docker.swarmInspect();
+  const workerToken = swarmInfo.JoinTokens.Worker;
+  const managerNodeIP = process.env.ServerIP;
+
+  const workerJoinCommand = `docker swarm join --token ${workerToken} ${managerNodeIP}:2377`;
+
+  const embed = {
+    color: 3447003,
+    title: "Docker node join",
+    description: `To join this node to the Docker cluster, run the following command:\n\`\`\`${workerJoinCommand}\`\`\``,
+    thumbnail: {
+      url: 'https://www.docker.com/wp-content/uploads/2022/03/Moby-logo.png',
+    },
+    footer: {
+      text: "Docker Node Join",
     },
     timestamp: new Date().toISOString(),
   };
