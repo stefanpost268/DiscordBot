@@ -1,9 +1,9 @@
 import { ActionRowBuilder, ButtonInteraction, ButtonBuilder, ButtonStyle } from "discord.js";
 import { LangInt } from "./utils/Language";
 import { Storage } from "./diskspace";
-import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
-import fs from 'fs';
+import { GetConfigFile } from "../Service/ConfigService"
 import { Docker } from "../Helper/Docker";
+import { IMinecraftConfig} from "../Interfaces/IMinecraftConfig";
 
 export interface McPath { [key: string]: string }
 
@@ -151,7 +151,7 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
     return new Promise((resolve, reject) => {
 
-        const CONFIG = GetConfigFile("minecraft");
+        const CONFIG = GetConfigFile<IMinecraftConfig>("minecraft");
         if(!("servers" in CONFIG)) {
              reject(trans('minecraft:no-servers-found')); return;
         }

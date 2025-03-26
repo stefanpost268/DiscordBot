@@ -2,10 +2,12 @@ import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } fro
 import { trans } from "../src/utils/Language";
 import { McPath } from "../src/mc_cmds";
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
+import { IMinecraftConfig } from "../Interfaces/IMinecraftConfig";
 
 module.exports = {
     data: async () => {
         const desc = await trans("commands:minecraft");
+
         return new SlashCommandBuilder()
         .setName("minecraft")
         .setDescription(desc)
@@ -17,7 +19,7 @@ module.exports = {
             interaction.editReply(trans('config:config-not-found').replace(':name', "minecraft")); return;
         }
 
-        const CONFIG = GetConfigFile("minecraft");
+        const CONFIG = GetConfigFile<IMinecraftConfig>("minecraft");
         if(!("servers" in CONFIG)) { interaction.editReply(trans('minecraft:no-servers-found')); return; }
 
         const MinecraftPath: McPath = CONFIG.servers as McPath;

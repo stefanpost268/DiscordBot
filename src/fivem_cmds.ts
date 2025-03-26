@@ -2,6 +2,7 @@ import { ButtonInteraction } from "discord.js";
 import { trans } from "../src/utils/Language";
 const { exec } = require('child_process');
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
+import { IFivemConfig } from "../Interfaces/IFivemConfig";
 
 export interface FivemPath { [key: string]: string }
 
@@ -11,7 +12,7 @@ export async function StartFiveMServer(BtnName : string, interaction : ButtonInt
     interaction.editReply(trans('config:config-not-found').replace(':name', "fivem")); return;
   }
 
-  const CONFIG = GetConfigFile("fivem");
+  const CONFIG = GetConfigFile<IFivemConfig>("fivem");
   if(!("servers" in CONFIG)) { interaction.editReply(trans('fivem:no-servers-found')); return; }
 
   const FiveMPath: FivemPath = CONFIG.servers as FivemPath;

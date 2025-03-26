@@ -2,6 +2,7 @@ import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } fro
 import { trans } from "../src/utils/Language";
 import { FivemPath } from "../src/fivem_cmds";
 import { HasConfigFile, GetConfigFile } from "../Service/ConfigService";
+import { IFivemConfig } from "../Interfaces/IFivemConfig";
 
 module.exports = {
   data: async () => {
@@ -17,7 +18,7 @@ module.exports = {
       interaction.editReply(trans('config:config-not-found').replace(':name', "fiveM")); return;
     }
 
-    const CONFIG = GetConfigFile("fivem");
+    const CONFIG = GetConfigFile<IFivemConfig>("fivem");
     if(!("servers" in CONFIG)) { interaction.editReply(trans('fivem:no-servers-found')); return; }
 
     const FiveMPath: FivemPath = CONFIG.servers as FivemPath;
