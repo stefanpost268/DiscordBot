@@ -88,8 +88,12 @@ export async function StatusSurvival(BtnName: string, interaction: ButtonInterac
 
     try {
         await docker.LoadContainer(name);
-    } catch(error) {
-        interaction.editReply("An error occurred while trying to get the server status.");
+    } catch(error: unknown) {
+        if (typeof error === "string" && error.includes("No such container")) {
+            interaction.editReply(`The container "${name}" does not exist. Please check the server name.`);
+        } else {
+            interaction.editReply("An error occurred while trying to load the server container.");
+        }
         return;
     }
 
