@@ -28,6 +28,16 @@ module.exports = {
       );
   },
   async execute(interaction: ChatInputCommandInteraction) {
+    const application = await interaction.client.application?.fetch();
+    const ownerId = application?.owner?.id;
+
+    if (interaction.user.id !== ownerId) {
+        return interaction.reply({
+            content: "Sorry this command is for the bot owner only.",
+            ephemeral: true,
+        });
+    }
+
     const subcommandGroup = interaction.options.getSubcommandGroup(false);
     const subcommand = interaction.options.getSubcommand(false);
 
