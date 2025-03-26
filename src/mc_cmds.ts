@@ -5,32 +5,10 @@ import { GetConfigFile } from "../Service/ConfigService"
 import { Docker } from "../Helper/Docker";
 import { IMinecraftConfig} from "../Interfaces/IMinecraftConfig";
 
+/**
+ * @deprecated replaced by IMinecraftConfig
+ */
 export interface McPath { [key: string]: string }
-
-export async function StartSurvival(BtnName : string, interaction : ButtonInteraction, trans: LangInt) {
-    await interaction.deferReply({ ephemeral: true });
-
-    const name = BtnName.replace('mc-start-', ''); // remove mc-start- from button name
-    const docker = new Docker();
-
-    try {
-        await docker.LoadContainer(name);
-    } catch (error) {
-        interaction.editReply("An error occurred while trying to start the server.");
-        return;
-    }
-
-    if(docker.Container().isRunning()) {
-        interaction.editReply(trans("minecraft:server-already-running"));
-        return;
-    }
-
-    const result = docker.Container().start();
-
-    result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
-
-    interaction.editReply(trans("minecraft:starting-server").replace(':server', name));
-}
 
 export async function StopSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) { 
     await interaction.deferReply({ ephemeral: true });

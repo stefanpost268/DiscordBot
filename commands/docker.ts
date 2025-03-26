@@ -9,7 +9,6 @@ data: async () => {
     const descNodeList = await trans("commands:docker-node-list");
     const descNodeJoin = await trans("commands:docker-node-join");
     const descNodeLeave = await trans("commands:docker-node-leave");
-
   
     return new SlashCommandBuilder()
       .setName("docker")
