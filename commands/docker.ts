@@ -1,13 +1,16 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction, Client } from "discord.js";
 import Docker from "dockerode"; // Import dockerode
 import { trans } from "../src/utils/Language";
 
 const docker = new Docker(); // Initialize Dockerode instance
 
 module.exports = {
-  data: async () => {
+data: async () => {
     const descNodeList = await trans("commands:docker-node-list");
     const descNodeJoin = await trans("commands:docker-node-join");
+    const descNodeLeave = await trans("commands:docker-node-leave");
+
+  
     return new SlashCommandBuilder()
       .setName("docker")
       .setDescription("Docker-related commands")
@@ -25,9 +28,22 @@ module.exports = {
               .setName("join")
               .setDescription(descNodeJoin)
           )
+          .addSubcommand((subcommand) =>
+            subcommand
+              .setName("leave")
+              .setDescription(descNodeLeave || "Remove a node from the Docker cluster")
+              .addStringOption((option) =>
+                option
+                  .setName("node")
+                  .setDescription("Select the node to remove")
+                  .setRequired(true)
+                  .setAutocomplete(true)
+              )
+          )
       );
   },
   async execute(interaction: ChatInputCommandInteraction) {
+    await interaction.deferReply({ ephemeral: true });
     const application = await interaction.client.application?.fetch();
     const ownerId = application?.owner?.id;
 
@@ -38,17 +54,18 @@ module.exports = {
         });
     }
 
-    const subcommandGroup = interaction.options.getSubcommandGroup(false);
     const subcommand = interaction.options.getSubcommand(false);
 
-    await interaction.deferReply({ ephemeral: true });
-
-    if(subcommandGroup === "node" && subcommand === "list") {
+    if(subcommand === "list") {
       return await getNodes(interaction);
     }
 
-    if(subcommandGroup === "node" && subcommand === "join") {
+    if(subcommand === "join") {
       return await joinNodes(interaction);
+    }
+
+    if(subcommand === "leave") {
+      return await leaveNodes(interaction);
     }
 
     return interaction.editReply("Invalid subcommand.");
@@ -124,3 +141,70 @@ async function joinNodes(interaction: ChatInputCommandInteraction) {
   interaction.editReply({ embeds: [embed] });
 }
 
+async function leaveNodes(interaction: ChatInputCommandInteraction) {
+  try {
+    // Get the selected node ID from the interaction
+    const nodeId = interaction.options.getString("node", true);
+
+    // Fetch the node using its ID
+    const node = docker.getNode(nodeId);
+
+    // Remove the node from the Swarm
+    await node.remove({ force: true });
+
+    // Reply with a success message
+    await interaction.editReply({
+      content: `The node with ID \`${nodeId}\` has been successfully removed from the Docker cluster.`,
+    });
+  } catch (error: any) {
+    // Handle errors and reply with an error message
+    await interaction.editReply({
+      content: `Failed to remove the node: ${error.message}`,
+    });
+  }
+}
+
+
+async function getWorkerNodeChoices() {
+  try {
+    const nodes = await docker.listNodes();
+    return nodes
+    .filter((node) => node.Spec.Role === "worker")
+    .map((node) => ({
+      name: node.Description.Hostname, // Display the hostname
+      value: node.ID, // Use the node ID as the value
+    }));
+  } catch (error) {
+    console.error("Failed to fetch nodes:", error);
+    return [];
+  }
+}
+
+// Register the interactionCreate event listener globally
+module.exports.registerAutocomplete = (client: Client) => {
+  client.on("interactionCreate", async (interaction) => {
+    if (!interaction.isAutocomplete()) return;
+
+    if (interaction.commandName === "docker" && interaction.options.getSubcommand() === "leave") {
+      try {
+        // Fetch the latest list of worker nodes
+        const nodes = await getWorkerNodeChoices();
+        const focusedValue = interaction.options.getFocused(); // Get the user's input
+        const filtered = nodes.filter((node) =>
+          node.name.toLowerCase().includes(focusedValue.toLowerCase())
+        );
+
+        // Respond with the filtered list of nodes
+        await interaction.respond(
+          filtered.map((node) => ({
+            name: node.name, // Display the hostname
+            value: node.value, // Use the node ID as the value
+          }))
+        );
+      } catch (error) {
+        console.error("Failed to fetch worker nodes for autocomplete:", error);
+        await interaction.respond([]);
+      }
+    }
+  });
+};

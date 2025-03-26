@@ -5,6 +5,7 @@ import { StartFiveMServer } from './src/fivem_cmds';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
 import { initLang, trans } from './src/utils/Language';
+const dockerCommand = require("./commands/docker");
 
 const path = require('node:path');
 const fs = require('node:fs');
@@ -37,6 +38,7 @@ if(process.env.ClientId == undefined) { throw new Error('ClientId Undefined');  
 if(process.env.GuildId == undefined) { throw new Error(trans('server:guild-id-undefined')); }
 
 client.on('ready', async () => {
+    dockerCommand.registerAutocomplete(client); // Register the autocomplete listener
     const commandsPath = path.join(__dirname, 'commands');
     const commandFiles = fs.readdirSync(commandsPath);
 
