@@ -1,6 +1,5 @@
 import { SlashCommandBuilder, GatewayIntentBits, Collection, Client } from 'discord.js';
 import * as DiscordJS from 'discord.js';
-import { RestartSurvival, StatusSurvival } from './src/mc_cmds';
 import { StartFiveMServer } from './src/fivem_cmds';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
@@ -74,8 +73,6 @@ client.on('ready', async () => {
 client.on('interactionCreate', async (interaction) => {
     if (interaction.isButton()) {
         const BtnName = interaction.customId
-        if (BtnName.includes('mc-restart-')) { RestartSurvival(BtnName, interaction, trans); return; }
-        if (BtnName.includes('mc-status-')) { StatusSurvival(BtnName, interaction, trans); return; }
         if (BtnName.includes('fivem-')) { StartFiveMServer(BtnName, interaction); return; }
     }
     

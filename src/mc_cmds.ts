@@ -1,8 +1,6 @@
-import { ActionRowBuilder, ButtonInteraction, ButtonBuilder, ButtonStyle } from "discord.js";
 import { LangInt } from "./utils/Language";
 import { Storage } from "./diskspace";
 import { GetConfigFile } from "../Service/ConfigService"
-import { Docker } from "../Helper/Docker";
 import { IMinecraftConfig} from "../Interfaces/IMinecraftConfig";
 
 /**
@@ -10,94 +8,13 @@ import { IMinecraftConfig} from "../Interfaces/IMinecraftConfig";
  */
 export interface McPath { [key: string]: string }
 
-export async function RestartSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
-    await interaction.deferReply({ ephemeral: false });
-
-    const name = BtnName.replace('mc-restart-', '');
-    let docker = new Docker();
-
-    try {
-        await docker.LoadContainer(name);
-    } catch(error) {
-        interaction.editReply("An error occurred while trying to restart the server.");
-        return;
-    }
-
-    const result = docker.Container().restart()
-
-    result.catch(() => interaction.editReply("An error occurred while trying to restart the server."));
-
-    interaction.editReply(trans("minecraft:restart-server").replace(':server', name));
-}
-
-export async function StatusSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
-    await interaction.deferReply({ ephemeral: true });
-
-    const name = BtnName.replace('mc-status-', '');
-    let docker = new Docker();
-
-    try {
-        await docker.LoadContainer(name);
-    } catch(error: unknown) {
-        if (typeof error === "string" && error.includes("No such container")) {
-            interaction.editReply(`The container "${name}" does not exist. Please check the server name.`);
-        } else {
-            interaction.editReply("An error occurred while trying to load the server container.");
-        }
-        return;
-    }
-
-    let embedFields = "";
-    const status = docker.Container().isRunning();
-    embedFields += "***"+trans('minecraft:server-status').replace(":server", name) + "***\n";
-    embedFields += trans('minecraft:server-status-' + (status ? "running" : "offline")) + "\n\n";
-
-    embedFields += "***" + trans('minecraft:server-started-at') + "***\n";
-    embedFields += docker.Container().startDate() + "\n\n";
-
-    if (!docker.Container().isRunning()) {
-        embedFields += "***"+ trans('minecraft:server-stopped-at') + "***\n";
-        embedFields += docker.Container().stopDate() + "\n\n";
-    }
-
-    embedFields += "***" + trans('minecraft:server-runtime') + "***\n";
-    embedFields += docker.Container().runTime() + " " + trans("server:seconds") + "\n\n";
-
-    const Embed = {
-        color: 6111187,
-        fields: [
-            { name: "", value: embedFields, inline: true },
-        ],
-        thumbnail: {
-            url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
-        },
-    };
-
-    const row = new ActionRowBuilder<ButtonBuilder>();
-    row.addComponents(
-        new ButtonBuilder()
-        .setCustomId("mc-start-" + name)
-        .setLabel("Start")
-        .setStyle(ButtonStyle.Success)
-    )
-
-    row.addComponents(
-        new ButtonBuilder()
-        .setCustomId("mc-restart-" + name)
-        .setLabel("Restart")
-        .setStyle(ButtonStyle.Primary)
-    )
-
-    row.addComponents(
-        new ButtonBuilder()
-        .setCustomId("mc-stop-" + name)
-        .setLabel("Stop")
-        .setStyle(ButtonStyle.Danger)
-    );
-
-    interaction.editReply({ embeds: [Embed], components: [row]});
-}
-
+/**
+ * @deprecated No longer supported.
+ * @param BtnName 
+ * @param fs 
+ * @param trans 
+ * @returns 
+ */
 async function BackupSurvival(BtnName: string, fs: any, trans: LangInt): Promise<string> {
     return new Promise((resolve, reject) => {
 

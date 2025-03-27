@@ -54,6 +54,18 @@ module.exports = {
                 .addChoices(serverOptions)
                 .setRequired(true)
             )
+        )
+        .addSubcommand((group) =>
+            group
+            .setName("status")
+            .setDescription("Get the status of a minecraft server")
+            .addStringOption((option) =>
+                option
+                .setName("minecraft-server")
+                .setDescription("Select the minecraft server to check the status")
+                .addChoices(serverOptions)
+                .setRequired(true)
+            )
         );
     },
     async execute(interaction: ChatInputCommandInteraction) {
@@ -76,6 +88,10 @@ module.exports = {
 
         if(subcommand == "restart") {
             return await restartServer(interaction, serverName);
+        }
+
+        if(subcommand == "status") {
+            return await StatusServer(interaction, serverName);
         }
 
         interaction.editReply("Action not found.")
@@ -145,4 +161,47 @@ async function restartServer(interaction: ChatInputCommandInteraction, serverNam
     result.catch(() => interaction.editReply("An error occurred while trying to restart the server."));
 
     interaction.editReply(trans("minecraft:restart-server").replace(':server', serverName));
+}
+
+async function StatusServer(interaction: ChatInputCommandInteraction, serverName: string) {
+let docker = new DockerHelper();
+
+    try {
+        await docker.LoadContainer(serverName);
+    } catch(error: unknown) {
+        if (typeof error === "string" && error.includes("No such container")) {
+            interaction.editReply(`The container "${serverName}" does not exist. Please check the server name.`);
+        } else {
+            interaction.editReply("An error occurred while trying to load the server container.");
+        }
+        return;
+    }
+
+    let embedFields = "";
+    const status = docker.Container().isRunning();
+    embedFields += "***"+trans('minecraft:server-status').replace(":server", serverName) + "***\n";
+    embedFields += trans('minecraft:server-status-' + (status ? "running" : "offline")) + "\n\n";
+
+    embedFields += "***" + trans('minecraft:server-started-at') + "***\n";
+    embedFields += docker.Container().startDate() + "\n\n";
+
+    if (!docker.Container().isRunning()) {
+        embedFields += "***"+ trans('minecraft:server-stopped-at') + "***\n";
+        embedFields += docker.Container().stopDate() + "\n\n";
+    }
+
+    embedFields += "***" + trans('minecraft:server-runtime') + "***\n";
+    embedFields += docker.Container().runTime() + " " + trans("server:seconds") + "\n\n";
+
+    const Embed = {
+        color: 6111187,
+        fields: [
+            { name: "", value: embedFields, inline: true },
+        ],
+        thumbnail: {
+            url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
+        },
+    };
+
+    interaction.editReply({ embeds: [Embed]});
 }
