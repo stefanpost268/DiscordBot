@@ -2,7 +2,7 @@ import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, Chat
 import { trans } from "../src/utils/Language";
 import { GetConfigFile } from "../Service/ConfigService"
 import { Docker as DockerHelper } from "../Helper/Docker";
-import Docker, { Service } from "dockerode";
+import Docker from "dockerode";
 import { IMinecraftServerConfig } from "../Interfaces/IMinecraftServerConfig";
 
 const docker = new Docker();
@@ -31,6 +31,18 @@ module.exports = {
                 .setRequired(true)
             )
         )
+        .addSubcommand((group) => 
+            group
+            .setName("restart")
+            .setDescription("Restart a minecraft server")
+            .addStringOption((option) =>
+                option
+                .setName("minecraft-server")
+                .setDescription("Select the minecraft server to restart")
+                .addChoices(serverOptions)
+                .setRequired(true)
+            )
+        )
         .addSubcommand((group) =>
             group
             .setName("stop")
@@ -52,13 +64,18 @@ module.exports = {
             interaction.editReply("Please select a server to start.");
             return;
         }
+        const subcommand = interaction.options.getSubcommand();
 
-        if(interaction.options.getSubcommand() === "start") {
+        if(subcommand === "start") {
             return await startServer(interaction, serverName);
         }
 
-        if(interaction.options.getSubcommand() === "stop") {
+        if(subcommand === "stop") {
             return await stopServer(interaction, serverName);
+        }
+
+        if(subcommand == "restart") {
+            return await restartServer(interaction, serverName);
         }
 
         interaction.editReply("Action not found.")
@@ -111,4 +128,21 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
     );
     
     setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
+}
+
+async function restartServer(interaction: ChatInputCommandInteraction, serverName: string) {
+    let docker = new DockerHelper();
+
+    try {
+        await docker.LoadContainer(serverName);
+    } catch(error) {
+        interaction.editReply("An error occurred while trying to restart the server.");
+        return;
+    }
+
+    const result = docker.Container().restart()
+
+    result.catch(() => interaction.editReply("An error occurred while trying to restart the server."));
+
+    interaction.editReply(trans("minecraft:restart-server").replace(':server', serverName));
 }
