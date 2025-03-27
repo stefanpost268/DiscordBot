@@ -1,6 +1,9 @@
 import { DockerObject } from '../DataObjects/DockerObject';
 import { spawn } from 'child_process';
 
+/**
+ * @deprecated Use dockerode instead
+ */
 export class Docker {
     private container!: DockerObject;
 

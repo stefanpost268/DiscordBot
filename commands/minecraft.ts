@@ -1,9 +1,11 @@
-import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } from "discord.js";
+import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ChatInputCommandInteraction } from "discord.js";
 import { trans } from "../src/utils/Language";
-import { McPath } from "../src/mc_cmds";
-import { HasConfigFile, GetConfigFile } from "../Service/ConfigService"
-import { Docker } from "../Helper/Docker";
+import { GetConfigFile } from "../Service/ConfigService"
+import { Docker as DockerHelper } from "../Helper/Docker";
+import Docker, { Service } from "dockerode";
 import { IMinecraftServerConfig } from "../Interfaces/IMinecraftServerConfig";
+
+const docker = new Docker();
 
 module.exports = {
     data: async () => {
@@ -28,31 +30,85 @@ module.exports = {
                 .addChoices(serverOptions)
                 .setRequired(true)
             )
+        )
+        .addSubcommand((group) =>
+            group
+            .setName("stop")
+            .setDescription("Stop a minecraft server")
+            .addStringOption((option) =>
+                option
+                .setName("minecraft-server")
+                .setDescription("Select the minecraft server to stop")
+                .addChoices(serverOptions)
+                .setRequired(true)
+            )
         );
     },
-    async execute(interaction: any) {
+    async execute(interaction: ChatInputCommandInteraction) {
         await interaction.deferReply({ ephemeral: true });
 
         const serverName = interaction.options.getString("minecraft-server");
-  
-        const docker = new Docker();
-        
-        try {
-            await docker.LoadContainer(serverName);
-        } catch (error) {
-            interaction.editReply("An error occurred while trying to start the server.");
+        if(serverName === null || serverName === undefined) {
+            interaction.editReply("Please select a server to start.");
             return;
         }
-    
-        if(docker.Container().isRunning()) {
-            interaction.editReply(trans("minecraft:server-already-running"));
-            return;
+
+        if(interaction.options.getSubcommand() === "start") {
+            return await startServer(interaction, serverName);
         }
-    
-        const result = docker.Container().start();
-    
-        result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
-    
-        interaction.editReply(trans("minecraft:starting-server").replace(':server', serverName));
+
+        if(interaction.options.getSubcommand() === "stop") {
+            return await stopServer(interaction, serverName);
+        }
+
+        interaction.editReply("Action not found.")
     }
+}
+
+async function startServer(interaction: ChatInputCommandInteraction, serverName: string) {
+    const docker = new DockerHelper();
+        
+    try {
+        await docker.LoadContainer(serverName);
+    } catch (error) {
+        interaction.editReply("An error occurred while trying to start the server.");
+        return;
+    }
+
+    if(docker.Container().isRunning()) {
+        interaction.editReply(trans("minecraft:server-already-running"));
+        return;
+    }
+
+    const result = docker.Container().start();
+
+    result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
+
+    interaction.editReply(trans("minecraft:starting-server").replace(':server', serverName));
+}
+
+async function stopServer(interaction: ChatInputCommandInteraction, serverName: string) {
+    const shutdownTimer = 25;
+    let docker = new DockerHelper();
+
+    try {
+        await docker.LoadContainer(serverName);
+    } catch(error) {
+        interaction.editReply("An error occurred while trying to stop the server.");
+        return;
+    }
+
+    if(!docker.Container().isRunning()) {
+        interaction.editReply(trans("minecraft:server-already-running"));
+        return;
+    }
+
+    interaction.editReply(trans("minecraft:stop-server").replace(':server', serverName));
+    docker.Container().runInContainer("say " + 
+        trans("minecraft:stop-server-rcon")
+        .replace(":seconds", shutdownTimer.toString())
+        .replace(":user", interaction.user.username)
+    );
+    
+    setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
 }

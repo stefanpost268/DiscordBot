@@ -10,34 +10,6 @@ import { IMinecraftConfig} from "../Interfaces/IMinecraftConfig";
  */
 export interface McPath { [key: string]: string }
 
-export async function StopSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) { 
-    await interaction.deferReply({ ephemeral: true });
-    const name = BtnName.replace('mc-stop-', '');
-    const shutdownTimer = 25;
-    let docker = new Docker();
-
-    try {
-        await docker.LoadContainer(name);
-    } catch(error) {
-        interaction.editReply("An error occurred while trying to stop the server.");
-        return;
-    }
-
-    if(!docker.Container().isRunning()) {
-        interaction.editReply(trans("minecraft:server-already-running"));
-        return;
-    }
-
-    interaction.editReply(trans("minecraft:stop-server").replace(':server', name));
-    docker.Container().runInContainer("say " + 
-        trans("minecraft:stop-server-rcon")
-        .replace(":seconds", shutdownTimer.toString())
-        .replace(":user", interaction.user.username)
-    );
-    
-    setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
-}
-
 export async function RestartSurvival(BtnName: string, interaction: ButtonInteraction, trans: LangInt) {
     await interaction.deferReply({ ephemeral: false });
 

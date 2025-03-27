@@ -2,7 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction, Client } from "discor
 import Docker from "dockerode"; // Import dockerode
 import { trans } from "../src/utils/Language";
 
-const docker = new Docker(); // Initialize Dockerode instance
+const docker = new Docker();
 
 module.exports = {
 data: async () => {
