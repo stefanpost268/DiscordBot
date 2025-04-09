@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, Client } from "discord.js";
-import Docker from "dockerode"; // Import dockerode
+import Docker, { Service } from "dockerode"; // Import dockerode
 import { trans } from "../src/utils/Language";
 
 const docker = new Docker();
@@ -39,6 +39,16 @@ data: async () => {
                   .setAutocomplete(true)
               )
           )
+      )
+      .addSubcommandGroup((group) => 
+        group
+          .setName("service")
+          .setDescription("Service-related commands")
+          .addSubcommand((subcommand) =>
+            subcommand
+              .setName("list")
+              .setDescription("List all services in the Docker cluster")
+          )
       );
   },
   async execute(interaction: ChatInputCommandInteraction) {
@@ -53,18 +63,25 @@ data: async () => {
         });
     }
 
+    const subcommandGroup = interaction.options.getSubcommandGroup(false);
     const subcommand = interaction.options.getSubcommand(false);
 
-    if(subcommand === "list") {
-      return await getNodes(interaction);
+    if(subcommandGroup === "service") {
+      switch (subcommand) {
+        case "list":
+          return await await getServices(interaction);
+      }
     }
-
-    if(subcommand === "join") {
-      return await joinNodes(interaction);
-    }
-
-    if(subcommand === "leave") {
-      return await leaveNodes(interaction);
+  
+    if(subcommandGroup === "node") {
+      switch (subcommand) {
+        case "list":
+          return await getNodes(interaction);
+        case "join":
+          return await joinNodes(interaction);
+        case "leave":
+          return await leaveNodes(interaction);
+      }
     }
 
     return interaction.editReply("Invalid subcommand.");
@@ -163,6 +180,44 @@ async function leaveNodes(interaction: ChatInputCommandInteraction) {
   }
 }
 
+async function getServices(interaction: ChatInputCommandInteraction) {
+  const services = await docker.listServices();
+  let fields: { name: string; value: string; inline: boolean }[] = [];
+
+  services.forEach((service: Service) => {
+    const modeObject = service.Spec!.Mode;
+    
+    const mode = modeObject?.Replicated
+      ? 'Replicated'
+      : modeObject?.Global !== undefined
+      ? 'Global'
+      : 'Unknown';
+  
+    const replicas = modeObject?.Replicated?.Replicas ?? 'N/A';
+  
+    fields.push({
+      name: `Service: ${service.Spec!.Name}`,
+      value: `ID: ${service.ID}\nMode: ${mode}\nReplicas: ${replicas}`,
+      inline: false,
+    });
+  });
+
+  const embed = {
+    color: 3447003,
+    title: "Docker services list",
+    description: `Here is the list of services in your Docker cluster.`,
+    fields: fields,
+    thumbnail: {
+      url: 'https://www.docker.com/wp-content/uploads/2022/03/Moby-logo.png',
+    },
+    footer: {
+      text: "Docker Services List",
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  interaction.editReply({ embeds: [embed] });
+}
 
 async function getWorkerNodeChoices() {
   try {
@@ -207,3 +262,4 @@ module.exports.registerAutocomplete = (client: Client) => {
     }
   });
 };
+
