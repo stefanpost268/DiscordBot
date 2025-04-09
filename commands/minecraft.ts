@@ -164,7 +164,7 @@ async function restartServer(interaction: ChatInputCommandInteraction, serverNam
 }
 
 async function StatusServer(interaction: ChatInputCommandInteraction, serverName: string) {
-let docker = new DockerHelper();
+    let docker = new DockerHelper();
 
     try {
         await docker.LoadContainer(serverName);
