@@ -101,25 +101,69 @@ module.exports = {
 }
 
 async function startServer(interaction: ChatInputCommandInteraction, serverName: string) {
-    const docker = new DockerHelper();
-        
+    const service = docker.getService("minecraft_" + serverName);
+    
+    let serviceInfo;
     try {
-        await docker.LoadContainer(serverName);
+        serviceInfo = await service.inspect();
     } catch (error) {
-        interaction.editReply("An error occurred while trying to start the server.");
+        await interaction.editReply("Service information could not be retrieved.");
+        console.error("Service inspection failed:", error);
         return;
     }
 
-    if(docker.Container().isRunning()) {
-        interaction.editReply(trans("minecraft:server-already-running"));
+    if (!serviceInfo || !serviceInfo.Spec) {
+        await interaction.editReply("Service information is incomplete.");
         return;
     }
 
-    const result = docker.Container().start();
+    const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
 
-    result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
+    const task = tasks.find(
+        task => task.DesiredState === "running" && task.Status.State === "running"
+    );
 
-    interaction.editReply(trans("minecraft:starting-server").replace(':server', serverName));
+    if(task) {
+        await interaction.editReply("The server is already running.");
+        return;
+    }
+
+    const dockerServiceScale: ChildProcess  = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=1`]);
+
+    dockerServiceScale.stderr!.on('data', (data) => {
+        console.error(`stderr: ${data}`);
+    });
+
+    interaction.editReply("Starting server " + serverName + "...");
+
+    dockerServiceScale.on('close', (code) => {
+        if (code === 0) {
+            interaction.editReply(`Server ${serverName} has started!`);
+        } else {
+            interaction.editReply("An error occurred while stopping the server.");
+        }
+    });
+    
+    return;
+    // const docker = new DockerHelper();
+        
+    // try {
+    //     await docker.LoadContainer(serverName);
+    // } catch (error) {
+    //     interaction.editReply("An error occurred while trying to start the server.");
+    //     return;
+    // }
+
+    // if(docker.Container().isRunning()) {
+    //     interaction.editReply(trans("minecraft:server-already-running"));
+    //     return;
+    // }
+
+    // const result = docker.Container().start();
+
+    // result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
+
+    // interaction.editReply(trans("minecraft:starting-server").replace(':server', serverName));
 }
 
 async function stopServer(interaction: ChatInputCommandInteraction, serverName: string) {
@@ -139,8 +183,6 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
         return;
     }
 
-    console.log(serviceInfo.Version.Index); // Ensure service ID is valid
-
     const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
 
     const task = tasks.find(
@@ -155,10 +197,6 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
     interaction.editReply("Stopping server " + serverName + "...");
 
     const dockerServiceScale: ChildProcess  = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=0`]);
-
-    dockerServiceScale.stdout!.on('data', (data) => {
-        console.log(`stdout: ${data}`);
-    });
 
     dockerServiceScale.stderr!.on('data', (data) => {
         console.error(`stderr: ${data}`);
@@ -252,11 +290,3 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
     
     interaction.editReply({ embeds: [Embed]});
 }
-
-function exec(arg0: string, arg1: (error: any, stdout: any, stderr: any) => void) {
-    throw new Error("Function not implemented.");
-}
-function spawn(arg0: string, arg1: string[]) {
-    throw new Error("Function not implemented.");
-}
-
