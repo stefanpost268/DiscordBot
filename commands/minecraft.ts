@@ -180,13 +180,14 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
     );
 
     let status = false;
-    const startDate = "N/A";
+    let startDate = "N/A";
+    let nodeName = "N/A";
 
     if (task) {
         status = task.Status.State;
         const isoDate = new Date(task.Status['Timestamp']);
 
-        const startDate = isoDate.toLocaleString("nl-NL", {
+        startDate = isoDate.toLocaleString("nl-NL", {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -196,6 +197,9 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
             second: '2-digit',
             timeZoneName: 'short'
         });
+
+        const node = await docker.getNode(task.NodeID).inspect();
+        nodeName = node.Description.Hostname;
     }
 
     let embedFields = "";
@@ -204,6 +208,9 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
 
     embedFields += "***" + trans('minecraft:server-started-at') + "***\n";
     embedFields += startDate + "\n\n";
+
+    embedFields += "***" + trans('minecraft:server-running-on') + "***\n";
+    embedFields += nodeName + "\n";
     
     const Embed = {
         color: 6111187,
