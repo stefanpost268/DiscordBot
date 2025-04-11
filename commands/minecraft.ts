@@ -3,6 +3,7 @@ import { trans } from "../src/utils/Language";
 import { GetConfigFile } from "../Service/ConfigService"
 import { Docker as DockerHelper } from "../Helper/Docker";
 import Docker, { Task }  from "dockerode";
+import { ChildProcess, spawn as childSpawn } from "child_process";
 
 import { IMinecraftServerConfig } from "../Interfaces/IMinecraftServerConfig";
 
@@ -122,29 +123,54 @@ async function startServer(interaction: ChatInputCommandInteraction, serverName:
 }
 
 async function stopServer(interaction: ChatInputCommandInteraction, serverName: string) {
-    const shutdownTimer = 25;
-    let docker = new DockerHelper();
-
-    try {
-        await docker.LoadContainer(serverName);
-    } catch(error) {
-        interaction.editReply("An error occurred while trying to stop the server.");
-        return;
-    }
-
-    if(!docker.Container().isRunning()) {
-        interaction.editReply(trans("minecraft:server-already-running"));
-        return;
-    }
-
-    interaction.editReply(trans("minecraft:stop-server").replace(':server', serverName));
-    docker.Container().runInContainer("say " + 
-        trans("minecraft:stop-server-rcon")
-        .replace(":seconds", shutdownTimer.toString())
-        .replace(":user", interaction.user.username)
-    );
+    const service = docker.getService("minecraft_" + serverName);
     
-    setTimeout(() => {docker.Container().runInContainer('stop'); }, (shutdownTimer * 1000));
+    let serviceInfo;
+    try {
+        serviceInfo = await service.inspect();
+    } catch (error) {
+        await interaction.editReply("Service information could not be retrieved.");
+        console.error("Service inspection failed:", error);
+        return;
+    }
+
+    if (!serviceInfo || !serviceInfo.Spec) {
+        await interaction.editReply("Service information is incomplete.");
+        return;
+    }
+
+    console.log(serviceInfo.Version.Index); // Ensure service ID is valid
+
+    const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
+
+    const task = tasks.find(
+        task => task.DesiredState === "running" && task.Status.State === "running"
+    );
+
+    if(!task) {
+        await interaction.editReply("The server is not running.");
+        return;
+    }
+
+    interaction.editReply("Stopping server " + serverName + "...");
+
+    const dockerServiceScale: ChildProcess  = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=0`]);
+
+    dockerServiceScale.stdout!.on('data', (data) => {
+        console.log(`stdout: ${data}`);
+    });
+
+    dockerServiceScale.stderr!.on('data', (data) => {
+        console.error(`stderr: ${data}`);
+    });
+
+    dockerServiceScale.on('close', (code) => {
+        if (code === 0) {
+            interaction.editReply(`Server ${serverName} has been stopped successfully.`);
+        } else {
+            interaction.editReply("An error occurred while stopping the server.");
+        }
+    });
 }
 
 async function restartServer(interaction: ChatInputCommandInteraction, serverName: string) {
@@ -172,6 +198,8 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
         await interaction.editReply("Service information could not be retrieved.");
         return;
     }
+
+    docker
 
     const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
     
@@ -224,3 +252,11 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
     
     interaction.editReply({ embeds: [Embed]});
 }
+
+function exec(arg0: string, arg1: (error: any, stdout: any, stderr: any) => void) {
+    throw new Error("Function not implemented.");
+}
+function spawn(arg0: string, arg1: string[]) {
+    throw new Error("Function not implemented.");
+}
+
