@@ -2,7 +2,8 @@ import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, Chat
 import { trans } from "../src/utils/Language";
 import { GetConfigFile } from "../Service/ConfigService"
 import { Docker as DockerHelper } from "../Helper/Docker";
-import Docker from "dockerode";
+import Docker, { Task }  from "dockerode";
+
 import { IMinecraftServerConfig } from "../Interfaces/IMinecraftServerConfig";
 
 const docker = new Docker();
@@ -164,35 +165,46 @@ async function restartServer(interaction: ChatInputCommandInteraction, serverNam
 }
 
 async function StatusServer(interaction: ChatInputCommandInteraction, serverName: string) {
-    let docker = new DockerHelper();
+    const service = docker.getService("minecraft_" + serverName);
+    const serviceInfo = await service.inspect();
 
-    try {
-        await docker.LoadContainer(serverName);
-    } catch(error: unknown) {
-        if (typeof error === "string" && error.includes("No such container")) {
-            interaction.editReply(`The container "${serverName}" does not exist. Please check the server name.`);
-        } else {
-            interaction.editReply("An error occurred while trying to load the server container.");
-        }
+    if (!serviceInfo || !serviceInfo.Spec) {
+        await interaction.editReply("Service information could not be retrieved.");
         return;
     }
 
+    const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
+    
+    const task = tasks.find(
+        task => task.DesiredState === "running" && task.Status.State === "running"
+    );
+
+    let status = false;
+    const startDate = "N/A";
+
+    if (task) {
+        status = task.Status.State;
+        const isoDate = new Date(task.Status['Timestamp']);
+
+        const startDate = isoDate.toLocaleString("nl-NL", {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            timeZoneName: 'short'
+        });
+    }
+
     let embedFields = "";
-    const status = docker.Container().isRunning();
     embedFields += "***"+trans('minecraft:server-status').replace(":server", serverName) + "***\n";
     embedFields += trans('minecraft:server-status-' + (status ? "running" : "offline")) + "\n\n";
 
     embedFields += "***" + trans('minecraft:server-started-at') + "***\n";
-    embedFields += docker.Container().startDate() + "\n\n";
-
-    if (!docker.Container().isRunning()) {
-        embedFields += "***"+ trans('minecraft:server-stopped-at') + "***\n";
-        embedFields += docker.Container().stopDate() + "\n\n";
-    }
-
-    embedFields += "***" + trans('minecraft:server-runtime') + "***\n";
-    embedFields += docker.Container().runTime() + " " + trans("server:seconds") + "\n\n";
-
+    embedFields += startDate + "\n\n";
+    
     const Embed = {
         color: 6111187,
         fields: [
@@ -202,6 +214,6 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
             url: 'https://modcombo.com/uploads/2021/5/minecraft-logo.png',
         },
     };
-
+    
     interaction.editReply({ embeds: [Embed]});
 }
