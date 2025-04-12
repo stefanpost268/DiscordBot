@@ -145,25 +145,6 @@ async function startServer(interaction: ChatInputCommandInteraction, serverName:
     });
     
     return;
-    // const docker = new DockerHelper();
-        
-    // try {
-    //     await docker.LoadContainer(serverName);
-    // } catch (error) {
-    //     interaction.editReply("An error occurred while trying to start the server.");
-    //     return;
-    // }
-
-    // if(docker.Container().isRunning()) {
-    //     interaction.editReply(trans("minecraft:server-already-running"));
-    //     return;
-    // }
-
-    // const result = docker.Container().start();
-
-    // result.catch(() => interaction.editReply("An error occurred while trying to start the server."));
-
-    // interaction.editReply(trans("minecraft:starting-server").replace(':server', serverName));
 }
 
 async function stopServer(interaction: ChatInputCommandInteraction, serverName: string) {
@@ -183,20 +164,30 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
         return;
     }
 
+    const replicas = serviceInfo.Spec.Mode.Replicated?.Replicas ?? 0;
+
     const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
 
-    const task = tasks.find(
+    const activeReplicas = tasks.filter(
         task => task.DesiredState === "running" && task.Status.State === "running"
-    );
+    ).length;
 
-    if(!task) {
+    if (replicas > 0 && activeReplicas === 0) {
+        await interaction.editReply(
+            `The server "${serverName}" appears to have crashed. \n` +
+            `Please use the minecraft restart command to resolve this issue.`
+        );
+        return;
+    }
+
+    if (!tasks.some(task => task.DesiredState === "running" && task.Status.State === "running")) {
         await interaction.editReply("The server is not running.");
         return;
     }
 
     interaction.editReply("Stopping server " + serverName + "...");
 
-    const dockerServiceScale: ChildProcess  = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=0`]);
+    const dockerServiceScale: ChildProcess = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=0`]);
 
     dockerServiceScale.stderr!.on('data', (data) => {
         console.error(`stderr: ${data}`);
