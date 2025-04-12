@@ -123,6 +123,20 @@ async function startServer(interaction: ChatInputCommandInteraction, serverName:
         task => task.DesiredState === "running" && task.Status.State === "running"
     );
 
+    const activeReplicas = tasks.filter(
+        task => task.DesiredState === "running" && task.Status.State === "running"
+    ).length;
+
+    const replicas = serviceInfo.Spec.Mode.Replicated?.Replicas ?? 0;
+
+    if (replicas > 0 && activeReplicas === 0) {
+        await interaction.editReply(
+            `The server "${serverName}" appears to have crashed. \n` +
+            `Please use the minecraft restart command to resolve this issue.`
+        );
+        return;
+    }
+
     if(task) {
         await interaction.editReply("The server is already running.");
         return;
