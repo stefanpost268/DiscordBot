@@ -217,20 +217,52 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
 }
 
 async function restartServer(interaction: ChatInputCommandInteraction, serverName: string) {
-    let docker = new DockerHelper();
+    const service = docker.getService("minecraft_" + serverName);
 
+    let serviceInfo;
     try {
-        await docker.LoadContainer(serverName);
-    } catch(error) {
-        interaction.editReply("An error occurred while trying to restart the server.");
+        serviceInfo = await service.inspect();
+    } catch (error) {
+        await interaction.editReply("Service information could not be retrieved.");
+        console.error("Service inspection failed:", error);
         return;
     }
 
-    const result = docker.Container().restart()
+    if (!serviceInfo || !serviceInfo.Spec) {
+        await interaction.editReply("Service information is incomplete.");
+        return;
+    }
 
-    result.catch(() => interaction.editReply("An error occurred while trying to restart the server."));
+    interaction.editReply(`Restarting server ${serverName}...`);
 
-    interaction.editReply(trans("minecraft:restart-server").replace(':server', serverName));
+    const scaleDown = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=0`]);
+
+    scaleDown.stderr!.on('data', (data) => {
+        console.error(`stderr (scale down): ${data}`);
+    });
+
+    scaleDown.on('close', async (code) => {
+        if (code !== 0) {
+            interaction.editReply("An error occurred while stopping the server.");
+            return;
+        }
+
+        setTimeout(() => {
+            const scaleUp = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=1`]);
+
+            scaleUp.stderr!.on('data', (data) => {
+                console.error(`stderr (scale up): ${data}`);
+            });
+
+            scaleUp.on('close', (code) => {
+                if (code === 0) {
+                    interaction.editReply(`Server ${serverName} has been restarted successfully.`);
+                } else {
+                    interaction.editReply("An error occurred while starting the server.");
+                }
+            });
+        }, 5000);
+    });
 }
 
 async function StatusServer(interaction: ChatInputCommandInteraction, serverName: string) {
