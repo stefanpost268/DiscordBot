@@ -184,23 +184,39 @@ async function getServices(interaction: ChatInputCommandInteraction) {
   const services = await docker.listServices();
   let fields: { name: string; value: string; inline: boolean }[] = [];
 
-  services.forEach((service: Service) => {
+  for (const service of services) {
     const modeObject = service.Spec!.Mode;
-    
+
     const mode = modeObject?.Replicated
       ? 'Replicated'
       : modeObject?.Global !== undefined
       ? 'Global'
       : 'Unknown';
-  
+
     const replicas = modeObject?.Replicated?.Replicas ?? 'N/A';
-  
+
+    // Fetch tasks and filter for running state manually
+    let activeReplicas = "N/A";
+    try {
+      const tasks = await docker.listTasks({
+        filters: {
+          service: [service.ID],
+        },
+      });
+
+      // Filter tasks for the 'running' state
+      activeReplicas = tasks.filter((task) => task.Status.State === 'running').length.toString();
+    } catch (error) {
+      console.error(`Failed to fetch tasks for service ${service.ID}:`, error);
+      activeReplicas = 'N/A';
+    }
+
     fields.push({
       name: `Service: ${service.Spec!.Name}`,
-      value: `ID: ${service.ID}\nMode: ${mode}\nReplicas: ${replicas}`,
+      value: `ID: ${service.ID}\nMode: ${mode}\nReplicas: ${replicas} (Active: ${activeReplicas})`,
       inline: false,
     });
-  });
+  }
 
   const embed = {
     color: 3447003,
