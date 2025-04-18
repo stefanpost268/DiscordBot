@@ -2,7 +2,7 @@ import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, Chat
 import { trans } from "../src/utils/Language";
 import { GetConfigFile } from "../Service/ConfigService"
 import BackupService from "../Service/BackupService";
-import Docker, { Task }  from "dockerode";
+import Docker  from "dockerode";
 import { ChildProcess, spawn as childSpawn } from "child_process";
 
 import { IMinecraftServerConfig } from "../Interfaces/IMinecraftServerConfig";
