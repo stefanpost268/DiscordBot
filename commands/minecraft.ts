@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ChatInputCommandInteraction } from "discord.js";
 import { trans } from "../src/utils/Language";
 import { GetConfigFile } from "../Service/ConfigService"
-import { Docker as DockerHelper } from "../Helper/Docker";
+import BackupService from "../Service/BackupService";
 import Docker, { Task }  from "dockerode";
 import { ChildProcess, spawn as childSpawn } from "child_process";
 
@@ -207,9 +207,22 @@ async function stopServer(interaction: ChatInputCommandInteraction, serverName: 
         console.error(`stderr: ${data}`);
     });
 
-    dockerServiceScale.on('close', (code) => {
+    dockerServiceScale.on('close', async (code) => {
         if (code === 0) {
             interaction.editReply(`Server ${serverName} has been stopped successfully.`);
+
+            const backupService = BackupService.getInstance();
+            if(!await backupService.isBackupLocationConfigured()) return;
+
+            const config = await GetConfigFile<IMinecraftServerConfig>("minecraft-servers");
+            const serverConfig = config[serverName];
+
+            const result = await backupService.BackupFolder(serverConfig.path, serverName);
+            if(result) {
+                interaction.editReply(`Server ${serverName} has been stopped and backed up successfully.`);
+            } else {
+                interaction.editReply(`Server ${serverName} has been stopped but backup failed.`);
+            }
         } else {
             interaction.editReply("An error occurred while stopping the server.");
         }
