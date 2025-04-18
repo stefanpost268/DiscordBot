@@ -10,7 +10,6 @@ services:
       - NODE_ENV=production
     env_file:
       - ./.env
-    ports:
-      - "3000:3000"
     volumes:
-      - ./config:/usr/src/app/config
+      - /var/run/docker.sock:/var/run/docker.sock  # Mount Docker socket
+      - /home/hero268/discordbot/config:/usr/src/app/dist/config
