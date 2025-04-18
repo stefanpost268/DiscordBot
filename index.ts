@@ -1,4 +1,5 @@
-import { SlashCommandBuilder, GatewayIntentBits, Collection, Client } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+import DiscordClient from './Structures/DiscordClient';
 import * as DiscordJS from 'discord.js';
 import { StartFiveMServer } from './src/fivem_cmds';
 const { REST } = require('@discordjs/rest')
@@ -12,25 +13,8 @@ const fs = require('node:fs');
 dotenv.config() // init env
 initLang(); // init Language
 
-class ExtendedClient extends Client {
-    commands: Collection<string, any>; // Replace `any` with the type of your command objects
 
-    constructor() {
-        super({
-            intents: [
-                GatewayIntentBits.Guilds,
-                GatewayIntentBits.GuildMessages,
-                GatewayIntentBits.MessageContent
-            ]
-        });
-
-        this.commands = new Collection<string, any>();
-    }
-}
-
-const client = new ExtendedClient();
-
-
+const client = new DiscordClient();
 
 const rest = new REST({ version: '10'}).setToken(process.env.TOKEN)
 if(process.env.ClientId == undefined) { throw new Error('ClientId Undefined');  }
