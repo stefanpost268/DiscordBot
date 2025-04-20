@@ -102,7 +102,8 @@ module.exports = {
 
 async function startServer(interaction: ChatInputCommandInteraction, serverName: string) {
     const service = docker.getService("minecraft_" + serverName);
-    
+
+
     let serviceInfo;
     try {
         serviceInfo = await service.inspect();
@@ -137,28 +138,28 @@ async function startServer(interaction: ChatInputCommandInteraction, serverName:
         return;
     }
 
-    if(task) {
+    if (task) {
         await interaction.editReply("The server is already running.");
         return;
     }
 
-    const dockerServiceScale: ChildProcess  = childSpawn('docker', ['service', 'scale', `${"minecraft_" + serverName}=1`]);
-
-    dockerServiceScale.stderr!.on('data', (data) => {
-        console.error(`stderr: ${data}`);
-    });
-
     interaction.editReply("Starting server " + serverName + "...");
+    const currentSpec = serviceInfo.Spec;
 
-    dockerServiceScale.on('close', (code) => {
-        if (code === 0) {
-            interaction.editReply(`Server ${serverName} has started!`);
+    try {
+        if (currentSpec.Mode.Replicated) {
+            currentSpec.Mode.Replicated.Replicas = 1;
         } else {
-            interaction.editReply("An error occurred while stopping the server.");
+            throw new Error("Service is not in replicated mode.");
         }
-    });
-    
-    return;
+
+        await service.update({...currentSpec, version: serviceInfo.Version.Index});
+
+        await interaction.editReply(`Server ${serverName} has started!`);
+    } catch (error) {
+        console.error("Error scaling service:", error);
+        await interaction.editReply("An error occurred while starting the server.");
+    }
 }
 
 async function stopServer(interaction: ChatInputCommandInteraction, serverName: string) {
