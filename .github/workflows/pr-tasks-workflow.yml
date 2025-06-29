@@ -20,7 +20,7 @@ jobs:
 
           echo "Checking for checkboxes in PR description..."
           if ! echo "$PR_BODY" | grep -q '\[\s*[xX ]\s*\]'; then
-            echo "❌ No checkboxes found in the PR description! Ensure pull_required_template.md is used."
+            echo "❌ No checkboxes found in the PR description! Ensure pull_request_template.md is used."
             exit 1
           fi
 
