@@ -93,7 +93,7 @@ module.exports = {
         }
 
         if(subcommand == "status") {
-            return await StatusServer(interaction, serverName);
+            return await statusServer(interaction, serverName);
         }
 
         interaction.editReply("Action not found.")
@@ -279,7 +279,7 @@ async function restartServer(interaction: ChatInputCommandInteraction, serverNam
     });
 }
 
-async function StatusServer(interaction: ChatInputCommandInteraction, serverName: string) {
+async function statusServer(interaction: ChatInputCommandInteraction, serverName: string) {
     const service = docker.getService("minecraft_" + serverName);
     const serviceInfo = await service.inspect();
 
@@ -287,8 +287,6 @@ async function StatusServer(interaction: ChatInputCommandInteraction, serverName
         await interaction.editReply("Service information could not be retrieved.");
         return;
     }
-
-    docker
 
     const tasks = await docker.listTasks({ filters: { service: [serviceInfo.ID] } });
     
