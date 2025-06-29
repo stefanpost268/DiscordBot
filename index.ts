@@ -1,6 +1,6 @@
 import { SlashCommandBuilder } from 'discord.js';
 import DiscordClient from './Structures/DiscordClient';
-import * as DiscordJS from 'discord.js';
+import { Routes } from 'discord.js';
 import { StartFiveMServer } from './src/fivem_cmds';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
