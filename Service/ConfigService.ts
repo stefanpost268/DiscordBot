@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { IMinecraftServerConfig } from '../Interfaces/IMinecraftServerConfig';
 
 /**
  * Check if config file exist.
@@ -16,7 +17,7 @@ export function HasConfigFile(name: string): boolean {
  * @param name 
  * @returns 
  */
-export function GetConfigFile(name: string): Array<any>
+export function GetConfigFile<T>(name: string): T
 {
     const configFilePath = path.join(__dirname, '..', 'config', name+'.json');
 
@@ -24,6 +25,6 @@ export function GetConfigFile(name: string): Array<any>
         return require(configFilePath);
     } catch(err)
     {
-        return [];
+        throw new Error(`Failed to load config file: ${configFilePath}`);
     }
 }

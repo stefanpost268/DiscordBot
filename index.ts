@@ -1,10 +1,11 @@
-import { SlashCommandBuilder, GatewayIntentBits, Collection, Client } from 'discord.js';
-import * as DiscordJS from 'discord.js';
-import { RestartSurvival, StartSurvival, StatusSurvival, StopSurvival } from './src/mc_cmds';
+import { SlashCommandBuilder } from 'discord.js';
+import DiscordClient from './Structures/DiscordClient';
+import { Routes } from 'discord.js';
 import { StartFiveMServer } from './src/fivem_cmds';
 const { REST } = require('@discordjs/rest')
 import * as dotenv from 'dotenv'
 import { initLang, trans } from './src/utils/Language';
+const dockerCommand = require("./commands/docker");
 
 const path = require('node:path');
 const fs = require('node:fs');
@@ -12,31 +13,15 @@ const fs = require('node:fs');
 dotenv.config() // init env
 initLang(); // init Language
 
-class ExtendedClient extends Client {
-    commands: Collection<string, any>; // Replace `any` with the type of your command objects
 
-    constructor() {
-        super({
-            intents: [
-                GatewayIntentBits.Guilds,
-                GatewayIntentBits.GuildMessages,
-                GatewayIntentBits.MessageContent
-            ]
-        });
-
-        this.commands = new Collection<string, any>();
-    }
-}
-
-const client = new ExtendedClient();
-
-
+const client = new DiscordClient();
 
 const rest = new REST({ version: '10'}).setToken(process.env.TOKEN)
 if(process.env.ClientId == undefined) { throw new Error('ClientId Undefined');  }
 if(process.env.GuildId == undefined) { throw new Error(trans('server:guild-id-undefined')); }
 
 client.on('ready', async () => {
+    dockerCommand.registerAutocomplete(client); // Register the autocomplete listener
     const commandsPath = path.join(__dirname, 'commands');
     const commandFiles = fs.readdirSync(commandsPath);
 
@@ -63,7 +48,7 @@ client.on('ready', async () => {
     });
 
     if(client.user !== null) {
-        rest.put(DiscordJS.Routes.applicationCommands(client.user.id), { body: commands })
+        rest.put(Routes.applicationCommands(client.user.id), { body: commands })
             .then(() => console.log(trans('server:registered-commands')))
             .catch(console.error);
     }
@@ -72,10 +57,6 @@ client.on('ready', async () => {
 client.on('interactionCreate', async (interaction) => {
     if (interaction.isButton()) {
         const BtnName = interaction.customId
-        if (BtnName.includes('mc-start-')) { StartSurvival(BtnName, interaction, trans); return; }
-        if (BtnName.includes('mc-stop-')) { StopSurvival(BtnName, interaction, trans); return; }
-        if (BtnName.includes('mc-restart-')) { RestartSurvival(BtnName, interaction, trans); return; }
-        if (BtnName.includes('mc-status-')) { StatusSurvival(BtnName, interaction, trans); return; }
         if (BtnName.includes('fivem-')) { StartFiveMServer(BtnName, interaction); return; }
     }
     

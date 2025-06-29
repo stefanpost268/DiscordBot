@@ -6,7 +6,7 @@ Catering to both administrators and players alike, DiscordBot redefines the land
 Unlock a new realm of game server management possibilities with DiscordBot - where control meets convenience.
 
 ## How to Get Started
-To run the project you need to have node 18 or higher installed on your dev/dist machine. For some features you need to have database connected.
+To run the project you need to have node 18 or higher installed on your dev/dist machine.
 
 1. Installation: Begin by downloading the DiscordBot project:
 - `git clone https://github.com/stefanpost268/DiscordBot.git`
@@ -19,7 +19,7 @@ To run the project you need to have node 18 or higher installed on your dev/dist
  - `npm run dev`
 
 ## Distribution
-The distribution version of the DiscordBot project is aimed at being uses on the windows platform. Follow these steps to set up and distribute the project.
+The distribution version of the DiscordBot project is aimed at being uses on the linux platform. Follow these steps to set up and distribute the project.
 
 ### 1. Check configuration in Development Mode
 Before creating a distribution version, ensure that the settings are correctly configured in development mode.
@@ -37,9 +37,16 @@ Navigate to the dist directory and install the necessary node packages:
 After installing the node packages, you can run the application using the following command:
 - `node index.js`
 
+# Requirements before release
+- [ ] Deployment checklist for PR
+- [ ] Github automation for github wiki
+- [ ] Docker support for production version
+
 # Future features:
-- [ x ] Support for running in Linux/MacOs.
-- [ x ] CPU info support.
-- [ x ] MEMORY info support.
+- [x] Support for running in Linux/MacOs.
+- [x] CPU info support.
+- [x] MEMORY info support.
+- [x] Managing mc servers in docker.
+- [x] Docker swarm support.
 - [ ] Rsync backup support.
-- [ ] Managing mc servers in docker.
+- [ ] Ark server management support
