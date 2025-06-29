@@ -37,9 +37,16 @@ Navigate to the dist directory and install the necessary node packages:
 After installing the node packages, you can run the application using the following command:
 - `node index.js`
 
+# Requirements before release
+- [ ] Deployment checklist for PR
+- [ ] Github automation for github wiki
+- [ ] Docker support for production version
+
 # Future features:
 - [x] Support for running in Linux/MacOs.
 - [x] CPU info support.
 - [x] MEMORY info support.
 - [x] Managing mc servers in docker.
+- [x] Docker swarm support.
 - [ ] Rsync backup support.
+- [ ] Ark server management support
