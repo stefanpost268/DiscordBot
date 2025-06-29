@@ -48,7 +48,7 @@ client.on('ready', async () => {
     });
 
     if(client.user !== null) {
-        rest.put(DiscordJS.Routes.applicationCommands(client.user.id), { body: commands })
+        rest.put(Routes.applicationCommands(client.user.id), { body: commands })
             .then(() => console.log(trans('server:registered-commands')))
             .catch(console.error);
     }
