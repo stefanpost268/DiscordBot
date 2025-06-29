@@ -38,7 +38,6 @@ After installing the node packages, you can run the application using the follow
 - `node index.js`
 
 # Requirements before release
-- [ ] Deployment checklist for PR
 - [ ] Github automation for github wiki
 - [ ] Docker support for production version
 
@@ -48,5 +47,6 @@ After installing the node packages, you can run the application using the follow
 - [x] MEMORY info support.
 - [x] Managing mc servers in docker.
 - [x] Docker swarm support.
+- [x] PR checklist
 - [ ] Rsync backup support.
 - [ ] Ark server management support
