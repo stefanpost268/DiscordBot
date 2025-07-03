@@ -1,0 +1,18 @@
+name: Sync Docs to Wiki
+
+on:
+  push:
+    branches:
+      - feature/github-wiki
+    paths:
+      - 'docs/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Andrew-Chen-Wang/github-wiki-action@v4
+        with:
+          path: docs
+          token: ${{ secrets.GH_TOKEN }}
