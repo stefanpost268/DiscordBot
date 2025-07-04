@@ -3,9 +3,12 @@ name: Sync Docs to Wiki
 on:
   push:
     branches:
+      - develop
+      - main
       - feature/github-wiki
     paths:
       - 'docs/**'
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -16,3 +19,4 @@ jobs:
         with:
           path: docs
           token: ${{ secrets.GITHUB_TOKEN }}
+
