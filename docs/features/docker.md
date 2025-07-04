@@ -11,6 +11,7 @@ The bot is specifically designed to work with **Docker Swarm**, Docker's native 
 - **Owner-Only Security**: All commands are restricted to the bot owner for security
 - **Real-time Data**: Live information pulled directly from Docker API using dockerode
 
+
 ## 🛠️ Available Commands
 
 ### Show servers in the cluster
@@ -23,7 +24,6 @@ Lists all nodes in your Docker Swarm cluster with detailed status information.
 - **Availability**: Node availability.
 
 ![Node List Command](../images/docker_node_list.png)
-
 ### Join server to the cluster
 Generates a join token to join the Docker Swarm cluster.
 
@@ -32,6 +32,7 @@ Generates a join token to join the Docker Swarm cluster.
 - **Manager IP**: Uses the `ServerIP` environment variable for the manager node address
 - **Port Configuration**: Includes the standard Docker Swarm port (2377)
 
+![Node Join Command](../images/docker_node_join.png)
 ![Node Join Command](../images/docker_node_join.png)
 
 *Generated join command for new nodes*
@@ -49,6 +50,9 @@ Remove a specific worker from the Docker Swarm cluster.
 - `node` (required): Select from available worker nodes using autocomplete
 
 ![Node Leave Command](../images/docker_node_leave.png)
+
+*Leave cluster command for nodes*
+
 
 *Leave cluster command for nodes*
 
