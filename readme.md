@@ -38,7 +38,7 @@ After installing the node packages, you can run the application using the follow
 - `node index.js`
 
 # Requirements before release
-- [ ] Github automation for github wiki
+- [x] Github automation for github wiki
 - [ ] Docker support for production version
 
 # Future features:

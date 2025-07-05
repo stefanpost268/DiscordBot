@@ -1,0 +1,116 @@
+name: Version Management and Docker Build
+
+on:
+  push:
+    branches: [ '*' ]  # Trigger on any branch for testing
+
+jobs:
+  version-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Get current version
+      id: get_version
+      run: |
+        CURRENT_VERSION=$(node -p "require('./package.json').version")
+        echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+        echo "Current version: $CURRENT_VERSION"
+
+    - name: Increment version
+      id: increment_version
+      run: |
+        CURRENT_VERSION=${{ steps.get_version.outputs.current_version }}
+        IFS='.' read -r -a version_parts <<< "$CURRENT_VERSION"
+        
+        major=${version_parts[0]}
+        minor=${version_parts[1]}
+        patch=${version_parts[2]}
+        
+        # For testing: increment patch version on any commit
+        patch=$((patch + 1))
+        
+        NEW_VERSION="$major.$minor.$patch"
+        echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+        echo "New version: $NEW_VERSION"
+        echo "Branch: ${{ github.ref_name }}"
+
+    - name: Update package.json version
+      run: |
+        NEW_VERSION=${{ steps.increment_version.outputs.new_version }}
+        npm version $NEW_VERSION --no-git-tag-version
+
+    - name: Build TypeScript
+      run: npm run build
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Login to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./docker/DockerFile
+        push: true
+        tags: |
+          ghcr.io/${{ github.repository }}:latest
+          ghcr.io/${{ github.repository }}:v${{ steps.increment_version.outputs.new_version }}
+          ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+        build-args: |
+          VERSION=${{ steps.increment_version.outputs.new_version }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+    - name: Commit version bump
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add package.json
+        git commit -m "chore: bump version to v${{ steps.increment_version.outputs.new_version }} [skip ci]"
+        git push
+
+    - name: Create Git tag
+      run: |
+        git tag v${{ steps.increment_version.outputs.new_version }}
+        git push origin v${{ steps.increment_version.outputs.new_version }}
+
+    - name: Create GitHub Release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ steps.increment_version.outputs.new_version }}
+        release_name: Release v${{ steps.increment_version.outputs.new_version }}
+        body: |
+          ## Changes
+          - Automatic version bump from ${{ steps.get_version.outputs.current_version }} to ${{ steps.increment_version.outputs.new_version }}
+          - Branch: ${{ github.ref_name }}
+          - Docker image: `ghcr.io/${{ github.repository }}:v${{ steps.increment_version.outputs.new_version }}`
+          
+          ## Docker
+          ```bash
+          docker pull ghcr.io/${{ github.repository }}:v${{ steps.increment_version.outputs.new_version }}
+          ```
+        draft: false
+        prerelease: false
