@@ -1,6 +1,6 @@
 # Docker Management
 
-The DiscordBot provides comprehensive Docker management capabilities, allowing you to manage Docker Swarm clusters directly from Discord. This feature allows server administrators to perform essential Docker operations such as listing nodes, joining new nodes to the cluster, and removing nodes trough discord.
+The DiscordBot provides comprehensive Docker management capabilities, allowing you to manage Docker Swarm clusters directly from Discord. This feature allows server administrators to perform essential Docker operations such as listing nodes, joining new nodes to the cluster, and removing nodes through discord.
 
 ## 🐳 Docker Swarm Support
 
