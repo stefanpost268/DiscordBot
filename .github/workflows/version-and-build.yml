@@ -2,7 +2,10 @@ name: Version Management and Docker Build
 
 on:
   push:
-    branches: [ '*' ]
+    branches:
+      - 'main'
+      - 'dev'
+      - 'feature/*'
   workflow_dispatch:
 
 jobs:
@@ -11,57 +14,46 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      uses: actions/checkout@v2
 
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v3
       with:
         node-version: '18'
 
     - name: Install dependencies
       run: npm ci
 
-    - name: Get current version
-      id: get_version
-      run: |
-        CURRENT_VERSION=$(node -p "require('./package.json').version")
-        echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
-        echo "Current version: $CURRENT_VERSION"
-
-    - name: Increment version
-      id: increment_version
-      run: |
-        CURRENT_VERSION=${{ steps.get_version.outputs.current_version }}
-        IFS='.' read -r -a version_parts <<< "$CURRENT_VERSION"
-        
-        major=${version_parts[0]}
-        minor=${version_parts[1]}
-        patch=${version_parts[2]}
-        
-        # For testing: increment patch version on any commit
-        patch=$((patch + 1))
-        
-        NEW_VERSION="$major.$minor.$patch"
-        echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-        echo "New version: $NEW_VERSION"
-
     - name: Build TypeScript
       run: npm run build
 
-    - name: Update package.json version
-      run: |
-        NEW_VERSION=${{ steps.increment_version.outputs.new_version }}
-        npm version $NEW_VERSION --no-git-tag-version
+    - name: Bump version and push tag
+      id: tag_version
+      uses: mathieudutour/github-tag-action@v6.2
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        custom_release_rules: main:major,dev:minor,feature:patch
+        append_to_pre_release_tag: "pre"
 
-    - name: Build Docker image
+    - name: Login to GitHub Container Registry
+      uses: docker/login-action@v1
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build and Push Docker image
+      env:
+        VERSION: ${{ steps.tag_version.outputs.new_tag }}
       run: |
-        docker build -t discordbot:v${{ steps.increment_version.outputs.new_version }} -f docker/DockerFile .
-        docker build -t discordbot:latest -f docker/DockerFile .
+        echo "Building image version $VERSION"
+        # Build into 2 images
+        docker build --label version=$VERSION -t ghcr.io/${{ github.repository }}:$VERSION -t ghcr.io/${{ github.repository }}:latest -f ./docker/DockerFile .
+        # Push images
+        docker push ghcr.io/${{ github.repository }}:$VERSION
+        docker push ghcr.io/${{ github.repository }}:latest
 
     - name: Show results
       run: |
-        echo "✅ Version bumped to v${{ steps.increment_version.outputs.new_version }}"
-        echo "✅ Docker images built successfully"
-        docker images | grep discordbot
+        echo "✅ Version: ${{ steps.tag_version.outputs.new_tag }}"
+        echo "✅ Docker images pushed successfully"
