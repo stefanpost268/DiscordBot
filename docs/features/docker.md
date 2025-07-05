@@ -33,7 +33,6 @@ Generates a join token to join the Docker Swarm cluster.
 - **Port Configuration**: Includes the standard Docker Swarm port (2377)
 
 ![Node Join Command](../images/docker_node_join.png)
-![Node Join Command](../images/docker_node_join.png)
 
 *Generated join command for new nodes*
 
