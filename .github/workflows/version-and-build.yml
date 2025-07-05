@@ -87,13 +87,21 @@ jobs:
         VERSION: ${{ steps.version.outputs.new_tag }}
       run: |
         echo "Building image version $VERSION"
+        # Convert repository name to lowercase for Docker
+        REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+        echo "Repository name: $REPO_NAME"
+        
         # Build into 2 images
-        docker build --label version=$VERSION -t ghcr.io/${{ github.repository }}:$VERSION -t ghcr.io/${{ github.repository }}:latest -f ./docker/DockerFile .
+        docker build --label version=$VERSION -t ghcr.io/$REPO_NAME:$VERSION -t ghcr.io/$REPO_NAME:latest -f ./docker/DockerFile .
         # Push images
-        docker push ghcr.io/${{ github.repository }}:$VERSION
-        docker push ghcr.io/${{ github.repository }}:latest
+        docker push ghcr.io/$REPO_NAME:$VERSION
+        docker push ghcr.io/$REPO_NAME:latest
 
     - name: Show results
       run: |
+        REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
         echo "✅ Version: ${{ steps.version.outputs.new_tag }}"
         echo "✅ Docker images pushed successfully"
+        echo "📦 Images available at:"
+        echo "   - ghcr.io/$REPO_NAME:${{ steps.version.outputs.new_tag }}"
+        echo "   - ghcr.io/$REPO_NAME:latest"
