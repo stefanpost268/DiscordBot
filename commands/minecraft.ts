@@ -13,15 +13,25 @@ module.exports = {
     data: async () => {
         const desc = await trans("commands:minecraft");
         const descStart = await trans("commands:minecraft-start");
-        const serverOptions = Object.keys(await GetConfigFile<IMinecraftServerConfig>("minecraft-servers")).map((server) => ({
-            name: server,
-            value: server
-        }));
 
-        return new SlashCommandBuilder()
-        .setName("minecraft")
-        .setDescription(desc)
-        .addSubcommand((group) =>
+        const command = new SlashCommandBuilder()
+            .setName("minecraft")
+            .setDescription(desc);
+
+        let serverOptions: { name: string, value: string }[] = [];
+
+        try {
+            serverOptions = Object.keys(GetConfigFile<IMinecraftServerConfig>("minecraft-servers")).map((server) => ({
+                name: server,
+                value: server
+            }));
+        } catch (error) {
+            console.log("There are no minecraft servers configured, skipping...");
+        }
+
+        if(serverOptions.length === 0) return command; // No servers configured, return empty command
+
+        command.addSubcommand((group) =>
             group
             .setName("start")
             .setDescription(descStart)
@@ -69,6 +79,8 @@ module.exports = {
                 .setRequired(true)
             )
         );
+
+        return command;
     },
     async execute(interaction: ChatInputCommandInteraction) {
         await interaction.deferReply({ ephemeral: true });
