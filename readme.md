@@ -39,7 +39,7 @@ After installing the node packages, you can run the application using the follow
 
 # Requirements before release
 - [x] Github automation for github wiki
-- [ ] Docker support for production version (this branch)
+- [ ] Docker support for production version (this branch...)
 
 # Future features:
 - [x] Support for running in Linux/MacOs.
