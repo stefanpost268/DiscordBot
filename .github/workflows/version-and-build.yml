@@ -3,10 +3,14 @@ name: Version Management and Docker Build
 on:
   push:
     branches: [ '*' ]  # Trigger on any branch for testing
+  workflow_dispatch:  # Allow manual triggering
 
 jobs:
   version-and-build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
 
     steps:
     - name: Checkout code
@@ -76,7 +80,6 @@ jobs:
         tags: |
           ghcr.io/${{ github.repository }}:latest
           ghcr.io/${{ github.repository }}:v${{ steps.increment_version.outputs.new_version }}
-          ghcr.io/${{ github.repository }}:${{ github.ref_name }}
         build-args: |
           VERSION=${{ steps.increment_version.outputs.new_version }}
         cache-from: type=gha
@@ -96,12 +99,10 @@ jobs:
         git push origin v${{ steps.increment_version.outputs.new_version }}
 
     - name: Create GitHub Release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      uses: softprops/action-gh-release@v1
       with:
         tag_name: v${{ steps.increment_version.outputs.new_version }}
-        release_name: Release v${{ steps.increment_version.outputs.new_version }}
+        name: Release v${{ steps.increment_version.outputs.new_version }}
         body: |
           ## Changes
           - Automatic version bump from ${{ steps.get_version.outputs.current_version }} to ${{ steps.increment_version.outputs.new_version }}
