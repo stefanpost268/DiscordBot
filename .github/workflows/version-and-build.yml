@@ -57,6 +57,14 @@ jobs:
         NEW_VERSION="$major.$minor.$patch"
         NEW_TAG="v$NEW_VERSION"
         
+        # Check if tag already exists and increment if needed
+        while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
+          echo "Tag $NEW_TAG already exists, incrementing..."
+          patch=$((patch + 1))
+          NEW_VERSION="$major.$minor.$patch"
+          NEW_TAG="v$NEW_VERSION"
+        done
+        
         echo "New version: $NEW_VERSION"
         echo "New tag: $NEW_TAG"
         
@@ -72,8 +80,15 @@ jobs:
       run: |
         git config user.name "GitHub Actions"
         git config user.email "actions@github.com"
-        git tag ${{ steps.version.outputs.new_tag }}
-        git push origin ${{ steps.version.outputs.new_tag }}
+        
+        # Only create tag if it doesn't exist
+        if ! git rev-parse "refs/tags/${{ steps.version.outputs.new_tag }}" >/dev/null 2>&1; then
+          git tag ${{ steps.version.outputs.new_tag }}
+          git push origin ${{ steps.version.outputs.new_tag }}
+          echo "Created and pushed tag: ${{ steps.version.outputs.new_tag }}"
+        else
+          echo "Tag ${{ steps.version.outputs.new_tag }} already exists, skipping..."
+        fi
 
     - name: Login to GitHub Container Registry
       uses: docker/login-action@v1
