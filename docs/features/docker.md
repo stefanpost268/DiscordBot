@@ -53,6 +53,5 @@ Remove a specific worker from the Docker Swarm cluster.
 *Leave cluster command for nodes*
 
 
-*Leave cluster command for nodes*
 
 
