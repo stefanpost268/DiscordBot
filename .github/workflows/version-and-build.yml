@@ -6,6 +6,7 @@ on:
       - 'main'
       - 'dev'
       - 'feature/*'
+      - 'bugfix/*'
   workflow_dispatch:
 
 jobs:
@@ -42,41 +43,92 @@ jobs:
         minor=${version_parts[1]}
         patch=${version_parts[2]}
         
-        # Determine increment based on branch
-        if [[ "${{ github.ref_name }}" == "main" ]]; then
-          major=$((major + 1))
-          minor=0
-          patch=0
-        elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-          minor=$((minor + 1))
-          patch=0
-        else
-          patch=$((patch + 1))
+        # Get the source branch from the merge commit or PR
+        SOURCE_BRANCH=""
+        if [[ "${{ github.event_name }}" == "push" ]]; then
+          # For push events, get the source branch from commit message or previous branch
+          COMMIT_MESSAGE=$(git log -1 --pretty=format:"%s")
+          echo "Commit message: $COMMIT_MESSAGE"
+          
+          # Extract source branch from merge commit message
+          if [[ "$COMMIT_MESSAGE" =~ Merge\ pull\ request\ #[0-9]+\ from\ ([^/]+)/([^\ ]+) ]]; then
+            SOURCE_BRANCH="${BASH_REMATCH[2]}"
+            echo "Detected source branch from PR: $SOURCE_BRANCH"
+          elif [[ "$COMMIT_MESSAGE" =~ Merge\ branch\ \'([^\']+)\' ]]; then
+            SOURCE_BRANCH="${BASH_REMATCH[1]}"
+            echo "Detected source branch from merge: $SOURCE_BRANCH"
+          else
+            # If no merge detected, use current branch
+            SOURCE_BRANCH="${{ github.ref_name }}"
+            echo "Using current branch: $SOURCE_BRANCH"
+          fi
         fi
         
-        NEW_VERSION="$major.$minor.$patch"
-        NEW_TAG="v$NEW_VERSION"
+        # Determine increment based on target branch and source branch
+        NEW_VERSION="$CURRENT_VERSION"
+        SHOULD_INCREMENT=false
         
-        # Check if tag already exists and increment if needed
-        while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
-          echo "Tag $NEW_TAG already exists, incrementing..."
-          patch=$((patch + 1))
+        if [[ "${{ github.ref_name }}" == "main" ]]; then
+          if [[ "$SOURCE_BRANCH" == "dev" ]]; then
+            # dev -> main: increment major version
+            major=$((major + 1))
+            minor=0
+            patch=0
+            SHOULD_INCREMENT=true
+            echo "Incrementing major version (dev -> main)"
+          elif [[ "$SOURCE_BRANCH" == feature/* ]]; then
+            # feature/* -> main: increment minor version
+            minor=$((minor + 1))
+            patch=0
+            SHOULD_INCREMENT=true
+            echo "Incrementing minor version (feature -> main)"
+          elif [[ "$SOURCE_BRANCH" == bugfix/* ]]; then
+            # bugfix/* -> main: increment patch version
+            patch=$((patch + 1))
+            SHOULD_INCREMENT=true
+            echo "Incrementing patch version (bugfix -> main)"
+          else
+            echo "No version increment needed for this push to main"
+          fi
+        elif [[ "${{ github.ref_name }}" == "dev" ]]; then
+          echo "Push to dev branch - no version increment (breaking changes possible)"
+        elif [[ "${{ github.ref_name }}" == feature/* ]]; then
+          echo "Push to feature branch - no version increment"
+        elif [[ "${{ github.ref_name }}" == bugfix/* ]]; then
+          echo "Push to bugfix branch - no version increment"
+        fi
+        
+        if [[ "$SHOULD_INCREMENT" == "true" ]]; then
           NEW_VERSION="$major.$minor.$patch"
           NEW_TAG="v$NEW_VERSION"
-        done
-        
-        echo "New version: $NEW_VERSION"
-        echo "New tag: $NEW_TAG"
+          
+          # Check if tag already exists and increment patch if needed
+          while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
+            echo "Tag $NEW_TAG already exists, incrementing patch..."
+            patch=$((patch + 1))
+            NEW_VERSION="$major.$minor.$patch"
+            NEW_TAG="v$NEW_VERSION"
+          done
+          
+          echo "New version: $NEW_VERSION"
+          echo "New tag: $NEW_TAG"
+        else
+          echo "No version increment needed"
+          NEW_TAG="v$CURRENT_VERSION"
+        fi
         
         # Export for other steps
         echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
         echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
+        echo "should_increment=$SHOULD_INCREMENT" >> $GITHUB_OUTPUT
 
     - name: Update package.json version
+      if: steps.version.outputs.should_increment == 'true'
       run: |
         npm version ${{ steps.version.outputs.new_version }} --no-git-tag-version
 
     - name: Create and push tag
+      if: steps.version.outputs.should_increment == 'true'
       run: |
         git config user.name "GitHub Actions"
         git config user.email "actions@github.com"
