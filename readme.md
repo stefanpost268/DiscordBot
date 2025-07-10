@@ -37,6 +37,50 @@ Navigate to the dist directory and install the necessary node packages:
 After installing the node packages, you can run the application using the following command:
 - `node index.js`
 
+# Docker Image Version Management
+
+Docker images for this project are automatically built and published via GitHub Actions whenever changes are pushed to the repository. The workflow applies a versioning and tagging strategy to help you identify and use the correct image:
+
+- **Versioned Tags**: Each release is tagged with a version number (e.g., `ghcr.io/discordbot:1.2.3`).
+- **Branch Tags**:
+  - The `main` branch also publishes a `latest` tag (e.g., `ghcr.io/discordbot:latest`).
+  - The `dev` branch publishes a `dev-latest` tag (e.g., `ghcr.io/discordbot:dev-latest`).
+
+## How to Pull Images
+
+- For stable releases:
+  ```sh
+  docker pull ghcr.io/discordbot:<version>
+  # or always get the latest stable
+  docker pull ghcr.io/discordbot:latest
+  ```
+- For development builds:
+  ```sh
+  docker pull ghcr.io/discordbot:dev-latest
+  ```
+
+> Replace `<version>` with the desired version number.
+
+## Tagging Logic
+
+The CI workflow determines which tags to apply based on the branch:
+- On `main`: tags as both the version and `latest`.
+- On `dev`: tags as both the version and `dev-latest`.
+- On other branches: only the version tag is applied.
+
+## Versioning Examples
+
+The project uses [Semantic Versioning](https://semver.org/) for Docker images:
+
+- **Major (`X.0.0`)**: Breaking changes or significant new features. Example: `ghcr.io/discordbot:2.0.0`
+  - Expect: Major new features, possible breaking changes, or significant refactors.
+- **Minor (`X.Y.0`)**: Backwards-compatible feature additions or improvements. Example: `ghcr.io/discordbot:1.3.0`
+  - Expect: New features, enhancements, or improvements that do not break existing usage.
+- **Patch (`X.Y.Z`)**: Backwards-compatible bug fixes or small updates. Example: `ghcr.io/discordbot:1.3.2`
+  - Expect: Bug fixes, security patches, or minor tweaks.
+- **Development (`dev-latest`)**: Latest development build from the `dev` branch. Example: `ghcr.io/discordbot:dev-latest`
+  - Expect: Experimental features, work-in-progress changes, or unstable builds not intended for production.
+
 # Requirements before release
 - [x] Github automation for github wiki
 - [ ] Docker support for production version (this branch...)

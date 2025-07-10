@@ -14,161 +14,133 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
-      with:
-        fetch-depth: 0
+      - name: Checkout code
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '18'
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Build TypeScript
-      run: npm run build
+      - name: Build TypeScript
+        run: npm run build
 
-    - name: Get current version and increment
-      id: version
-      run: |
-        # Get current version from package.json
-        CURRENT_VERSION=$(node -p "require('./package.json').version")
-        echo "Current version: $CURRENT_VERSION"
-        
-        # Parse version parts
-        IFS='.' read -r -a version_parts <<< "$CURRENT_VERSION"
-        major=${version_parts[0]}
-        minor=${version_parts[1]}
-        patch=${version_parts[2]}
-        
-        # Get the source branch from the merge commit or PR
-        SOURCE_BRANCH=""
-        if [[ "${{ github.event_name }}" == "push" ]]; then
-          # For push events, get the source branch from commit message or previous branch
-          COMMIT_MESSAGE=$(git log -1 --pretty=format:"%s")
-          echo "Commit message: $COMMIT_MESSAGE"
+      - name: Get current version and increment
+        id: version
+        run: |
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          IFS='.' read -r -a version_parts <<< "$CURRENT_VERSION"
+          major=${version_parts[0]}
+          minor=${version_parts[1]}
+          patch=${version_parts[2]}
           
-          # Extract source branch from merge commit message
-          if [[ "$COMMIT_MESSAGE" =~ Merge\ pull\ request\ #[0-9]+\ from\ ([^/]+)/([^\ ]+) ]]; then
-            SOURCE_BRANCH="${BASH_REMATCH[2]}"
-            echo "Detected source branch from PR: $SOURCE_BRANCH"
-          elif [[ "$COMMIT_MESSAGE" =~ Merge\ branch\ \'([^\']+)\' ]]; then
-            SOURCE_BRANCH="${BASH_REMATCH[1]}"
-            echo "Detected source branch from merge: $SOURCE_BRANCH"
-          else
-            # If no merge detected, use current branch
-            SOURCE_BRANCH="${{ github.ref_name }}"
-            echo "Using current branch: $SOURCE_BRANCH"
+          SOURCE_BRANCH=""
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            COMMIT_MESSAGE=$(git log -1 --pretty=format:"%s")
+            if [[ "$COMMIT_MESSAGE" =~ Merge\ pull\ request\ #[0-9]+\ from\ ([^/]+)/([^\ ]+) ]]; then
+              SOURCE_BRANCH="${BASH_REMATCH[2]}"
+            elif [[ "$COMMIT_MESSAGE" =~ Merge\ branch\ \'([^\']+)\' ]]; then
+              SOURCE_BRANCH="${BASH_REMATCH[1]}"
+            else
+              SOURCE_BRANCH="${{ github.ref_name }}"
+            fi
           fi
-        fi
-        
-        # Determine increment based on target branch and source branch
-        NEW_VERSION="$CURRENT_VERSION"
-        SHOULD_INCREMENT=false
-        
-        if [[ "${{ github.ref_name }}" == "main" ]]; then
-          if [[ "$SOURCE_BRANCH" == "dev" ]]; then
-            # dev -> main: increment major version
-            major=$((major + 1))
-            minor=0
-            patch=0
-            SHOULD_INCREMENT=true
-            echo "Incrementing major version (dev -> main)"
-          elif [[ "$SOURCE_BRANCH" == feature/* ]]; then
-            # feature/* -> main: increment minor version
-            minor=$((minor + 1))
-            patch=0
-            SHOULD_INCREMENT=true
-            echo "Incrementing minor version (feature -> main)"
-          elif [[ "$SOURCE_BRANCH" == bugfix/* ]]; then
-            # bugfix/* -> main: increment patch version
-            patch=$((patch + 1))
-            SHOULD_INCREMENT=true
-            echo "Incrementing patch version (bugfix -> main)"
-          else
-            echo "No version increment needed for this push to main"
-          fi
-        elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-          echo "Push to dev branch - no version increment (breaking changes possible)"
-        elif [[ "${{ github.ref_name }}" == feature/* ]]; then
-          echo "Push to feature branch - no version increment"
-        elif [[ "${{ github.ref_name }}" == bugfix/* ]]; then
-          echo "Push to bugfix branch - no version increment"
-        fi
-        
-        if [[ "$SHOULD_INCREMENT" == "true" ]]; then
-          NEW_VERSION="$major.$minor.$patch"
-          NEW_TAG="v$NEW_VERSION"
           
-          # Check if tag already exists and increment patch if needed
-          while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
-            echo "Tag $NEW_TAG already exists, incrementing patch..."
-            patch=$((patch + 1))
+          NEW_VERSION="$CURRENT_VERSION"
+          SHOULD_INCREMENT=false
+          DEV_SUFFIX=""
+          
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            if [[ "$SOURCE_BRANCH" == "dev" ]]; then
+              major=$((major + 1))
+              minor=0
+              patch=0
+              SHOULD_INCREMENT=true
+            elif [[ "$SOURCE_BRANCH" == feature/* ]]; then
+              minor=$((minor + 1))
+              patch=0
+              SHOULD_INCREMENT=true
+            elif [[ "$SOURCE_BRANCH" == bugfix/* ]]; then
+              patch=$((patch + 1))
+              SHOULD_INCREMENT=true
+            fi
+          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
+            # Dev branch: always increment dev build number
+            DEV_SUFFIX="-dev.$(date +%s)"
+            NEW_VERSION="$major.$minor.$patch$DEV_SUFFIX"
+          fi
+          
+          if [[ "$SHOULD_INCREMENT" == "true" ]]; then
             NEW_VERSION="$major.$minor.$patch"
             NEW_TAG="v$NEW_VERSION"
-          done
+            while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
+              patch=$((patch + 1))
+              NEW_VERSION="$major.$minor.$patch"
+              NEW_TAG="v$NEW_VERSION"
+            done
+          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
+            NEW_TAG="v$NEW_VERSION"
+          else
+            NEW_TAG="v$CURRENT_VERSION"
+          fi
           
-          echo "New version: $NEW_VERSION"
-          echo "New tag: $NEW_TAG"
-        else
-          echo "No version increment needed"
-          NEW_TAG="v$CURRENT_VERSION"
-        fi
-        
-        # Export for other steps
-        echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-        echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
-        echo "should_increment=$SHOULD_INCREMENT" >> $GITHUB_OUTPUT
+          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
+          echo "should_increment=$SHOULD_INCREMENT" >> $GITHUB_OUTPUT
 
-    - name: Update package.json version
-      if: steps.version.outputs.should_increment == 'true'
-      run: |
-        npm version ${{ steps.version.outputs.new_version }} --no-git-tag-version
+      - name: Update package.json version
+        if: steps.version.outputs.should_increment == 'true'
+        run: |
+          npm version ${{ steps.version.outputs.new_version }} --no-git-tag-version
 
-    - name: Create and push tag
-      if: steps.version.outputs.should_increment == 'true'
-      run: |
-        git config user.name "GitHub Actions"
-        git config user.email "actions@github.com"
-        
-        # Only create tag if it doesn't exist
-        if ! git rev-parse "refs/tags/${{ steps.version.outputs.new_tag }}" >/dev/null 2>&1; then
-          git tag ${{ steps.version.outputs.new_tag }}
-          git push origin ${{ steps.version.outputs.new_tag }}
-          echo "Created and pushed tag: ${{ steps.version.outputs.new_tag }}"
-        else
-          echo "Tag ${{ steps.version.outputs.new_tag }} already exists, skipping..."
-        fi
+      - name: Create and push tag
+        if: steps.version.outputs.should_increment == 'true'
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          if ! git rev-parse "refs/tags/${{ steps.version.outputs.new_tag }}" >/dev/null 2>&1; then
+            git tag ${{ steps.version.outputs.new_tag }}
+            git push origin ${{ steps.version.outputs.new_tag }}
+          fi
 
-    - name: Login to GitHub Container Registry
-      uses: docker/login-action@v1
-      with:
-        registry: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Build and Push Docker image
-      env:
-        VERSION: ${{ steps.version.outputs.new_tag }}
-      run: |
-        echo "Building image version $VERSION"
-        # Convert repository name to lowercase for Docker
-        REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-        echo "Repository name: $REPO_NAME"
-        
-        # Build into 2 images
-        docker build --label version=$VERSION -t ghcr.io/$REPO_NAME:$VERSION -t ghcr.io/$REPO_NAME:latest -f ./docker/DockerFile .
-        # Push images
-        docker push ghcr.io/$REPO_NAME:$VERSION
-        docker push ghcr.io/$REPO_NAME:latest
+      - name: Build and Push Docker image
+        env:
+          VERSION: ${{ steps.version.outputs.new_version }}
+          TAG: ${{ steps.version.outputs.new_tag }}
+        run: |
+          REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          TAGS="-t ghcr.io/$REPO_NAME:$VERSION"
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAGS="$TAGS -t ghcr.io/$REPO_NAME:latest"
+          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
+            TAGS="$TAGS -t ghcr.io/$REPO_NAME:dev-latest"
+          fi
+          docker build --label version=$VERSION $TAGS -f ./docker/DockerFile .
+          for tag in $(echo $TAGS | grep -o 'ghcr.io[^ ]*'); do
+            docker push $tag
+          done
 
-    - name: Show results
-      run: |
-        REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-        echo "✅ Version: ${{ steps.version.outputs.new_tag }}"
-        echo "✅ Docker images pushed successfully"
-        echo "📦 Images available at:"
-        echo "   - ghcr.io/$REPO_NAME:${{ steps.version.outputs.new_tag }}"
-        echo "   - ghcr.io/$REPO_NAME:latest"
+      - name: Show results
+        run: |
+          REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "✅ Version: ${{ steps.version.outputs.new_tag }}"
+          echo "✅ Docker images pushed successfully"
+          echo "📦 Images available at:"
+          echo "   - ghcr.io/$REPO_NAME:${{ steps.version.outputs.new_version }}"
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            echo "   - ghcr.io/$REPO_NAME:latest"
+          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
+            echo "   - ghcr.io/$REPO_NAME:dev-latest"
+          fi
