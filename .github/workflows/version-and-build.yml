@@ -93,11 +93,6 @@ jobs:
           echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
           echo "should_increment=$SHOULD_INCREMENT" >> $GITHUB_OUTPUT
 
-      - name: Update package.json version
-        if: steps.version.outputs.should_increment == 'true'
-        run: |
-          npm version ${{ steps.version.outputs.new_version }} --no-git-tag-version
-
       - name: Create and push tag
         if: steps.version.outputs.should_increment == 'true'
         run: |
