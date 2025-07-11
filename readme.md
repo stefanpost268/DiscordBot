@@ -82,7 +82,7 @@ The project uses [Semantic Versioning](https://semver.org/) for Docker images:
   - Expect: Experimental features, work-in-progress changes, or unstable builds not intended for production.
 
 # Requirements before release
-- [x] Github automation for github wiki
+- [x] GitHub automation for GitHub wiki
 - [ ] Docker support for production version (this branch...)
 
 # Future features:
