@@ -1,12 +1,10 @@
-name: Version Management and Docker Build
+name: Version and Build
 
 on:
   push:
     branches:
       - 'main'
       - 'dev'
-      - 'feature/*'
-      - 'bugfix/*'
   workflow_dispatch:
 
 jobs:
@@ -18,6 +16,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
@@ -33,109 +32,86 @@ jobs:
       - name: Get current version and increment
         id: version
         run: |
+          # Get the current version from package.json
           CURRENT_VERSION=$(node -p "require('./package.json').version")
-          IFS='.' read -r -a version_parts <<< "$CURRENT_VERSION"
-          major=${version_parts[0]}
-          minor=${version_parts[1]}
-          patch=${version_parts[2]}
+          echo "Current version: $CURRENT_VERSION"
           
-          SOURCE_BRANCH=""
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            COMMIT_MESSAGE=$(git log -1 --pretty=format:"%s")
-            if [[ "$COMMIT_MESSAGE" =~ Merge\ pull\ request\ #[0-9]+\ from\ ([^/]+)/([^\ ]+) ]]; then
-              SOURCE_BRANCH="${BASH_REMATCH[2]}"
-            elif [[ "$COMMIT_MESSAGE" =~ Merge\ branch\ \'([^\']+)\' ]]; then
-              SOURCE_BRANCH="${BASH_REMATCH[1]}"
-            else
-              SOURCE_BRANCH="${{ github.ref_name }}"
-            fi
-          fi
+          # Get the latest git tag
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          echo "Latest tag: $LATEST_TAG"
           
-          NEW_VERSION="$CURRENT_VERSION"
-          SHOULD_INCREMENT=false
-          DEV_SUFFIX=""
+          # Remove 'v' prefix if present
+          LATEST_VERSION=${LATEST_TAG#v}
           
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            if [[ "$SOURCE_BRANCH" == "dev" ]]; then
-              major=$((major + 1))
-              minor=0
-              patch=0
-              SHOULD_INCREMENT=true
-            elif [[ "$SOURCE_BRANCH" == feature/* ]]; then
-              minor=$((minor + 1))
-              patch=0
-              SHOULD_INCREMENT=true
-            elif [[ "$SOURCE_BRANCH" == bugfix/* ]]; then
-              patch=$((patch + 1))
-              SHOULD_INCREMENT=true
-            fi
-          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-            # Dev branch: always increment dev build number
-            DEV_SUFFIX="-dev.$(date +%s)"
-            NEW_VERSION="$major.$minor.$patch$DEV_SUFFIX"
-          fi
+          # Increment patch version
+          IFS='.' read -ra VERSION_PARTS <<< "$LATEST_VERSION"
+          MAJOR=${VERSION_PARTS[0]:-0}
+          MINOR=${VERSION_PARTS[1]:-0}
+          PATCH=${VERSION_PARTS[2]:-0}
           
-          if [[ "$SHOULD_INCREMENT" == "true" ]]; then
-            NEW_VERSION="$major.$minor.$patch"
-            NEW_TAG="v$NEW_VERSION"
-            while git rev-parse "refs/tags/$NEW_TAG" >/dev/null 2>&1; do
-              patch=$((patch + 1))
-              NEW_VERSION="$major.$minor.$patch"
-              NEW_TAG="v$NEW_VERSION"
-            done
-          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-            NEW_TAG="v$NEW_VERSION"
-          else
-            NEW_TAG="v$CURRENT_VERSION"
-          fi
+          # Increment patch version
+          NEW_PATCH=$((PATCH + 1))
+          NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
           
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
-          echo "should_increment=$SHOULD_INCREMENT" >> $GITHUB_OUTPUT
+          echo "New version: $NEW_VERSION"
+          echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "tag=v$NEW_VERSION" >> $GITHUB_OUTPUT
+
+      - name: Update package.json version
+        run: |
+          npm version ${{ steps.version.outputs.version }} --no-git-tag-version
+
+      - name: Commit version bump
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add package.json
+          git commit -m "chore: bump version to ${{ steps.version.outputs.version }}" || exit 0
 
       - name: Create and push tag
-        if: steps.version.outputs.should_increment == 'true'
         run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          if ! git rev-parse "refs/tags/${{ steps.version.outputs.new_tag }}" >/dev/null 2>&1; then
-            git tag ${{ steps.version.outputs.new_tag }}
-            git push origin ${{ steps.version.outputs.new_tag }}
-          fi
+          git tag ${{ steps.version.outputs.tag }}
+          git push origin ${{ steps.version.outputs.tag }}
+          git push origin ${{ github.ref }}
 
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v2
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push Docker image
-        env:
-          VERSION: ${{ steps.version.outputs.new_version }}
-          TAG: ${{ steps.version.outputs.new_tag }}
+      - name: Determine Docker tags
+        id: docker_tags
         run: |
-          REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          TAGS="-t ghcr.io/$REPO_NAME:$VERSION"
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            TAGS="$TAGS -t ghcr.io/$REPO_NAME:latest"
-          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-            TAGS="$TAGS -t ghcr.io/$REPO_NAME:dev-latest"
+          VERSION=${{ steps.version.outputs.version }}
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "tags=ghcr.io/${{ github.repository_owner }}/discordbot:$VERSION,ghcr.io/${{ github.repository_owner }}/discordbot:latest" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/dev" ]]; then
+            echo "tags=ghcr.io/${{ github.repository_owner }}/discordbot:$VERSION,ghcr.io/${{ github.repository_owner }}/discordbot:dev-latest" >> $GITHUB_OUTPUT
+          else
+            echo "tags=ghcr.io/${{ github.repository_owner }}/discordbot:$VERSION" >> $GITHUB_OUTPUT
           fi
-          docker build --label version=$VERSION $TAGS -f ./docker/DockerFile .
-          for tag in $(echo $TAGS | grep -o 'ghcr.io[^ ]*'); do
-            docker push $tag
-          done
 
-      - name: Show results
-        run: |
-          REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          echo "✅ Version: ${{ steps.version.outputs.new_tag }}"
-          echo "✅ Docker images pushed successfully"
-          echo "📦 Images available at:"
-          echo "   - ghcr.io/$REPO_NAME:${{ steps.version.outputs.new_version }}"
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            echo "   - ghcr.io/$REPO_NAME:latest"
-          elif [[ "${{ github.ref_name }}" == "dev" ]]; then
-            echo "   - ghcr.io/$REPO_NAME:dev-latest"
-          fi
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ./docker/DockerFile
+          push: true
+          tags: ${{ steps.docker_tags.outputs.tags }}
+          platforms: linux/amd64,linux/arm64
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
+          body: |
+            Changes in this Release
+            - Automated release for version ${{ steps.version.outputs.version }}
+          draft: false
+          prerelease: false
