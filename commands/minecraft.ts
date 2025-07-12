@@ -21,7 +21,7 @@ module.exports = {
         let serverOptions: { name: string, value: string }[] = [];
 
         try {
-            serverOptions = Object.keys(GetConfigFile<IMinecraftServerConfig>("minecraft-servers")).map((server) => ({
+            serverOptions = Object.keys(await GetConfigFile<IMinecraftServerConfig>("minecraft-servers")).map((server) => ({
                 name: server,
                 value: server
             }));
