@@ -100,11 +100,7 @@ The project uses [Semantic Versioning](https://semver.org/) for Docker images:
   - Expect: Experimental features, work-in-progress changes, or unstable builds not intended for production.
 
 # Future features:
-- [x] Support for running in Linux/MacOs.
 - [x] CPU info support.
-- [x] MEMORY info support.
 - [x] Managing mc servers in docker.
-- [x] Docker swarm support.
-- [x] PR checklist
 - [ ] Rsync backup support.
 - [ ] Ark server management support
