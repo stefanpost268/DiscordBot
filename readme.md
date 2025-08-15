@@ -61,6 +61,24 @@ Docker images for this project are automatically built and published via GitHub 
 
 > Replace `<version>` with the desired version number.
 
+## Docker compose example
+The following is an example to set up the DiscordBot in a Docker container.
+```yaml
+services:
+  discordbot:
+    image: ghcr.io/stefanpost268/discordbot:latest
+    container_name: discordbot
+    working_dir: /usr/src/app
+    command: node dist/index.js
+    environment:
+      - NODE_ENV=production
+    env_file:
+      - ./.env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # Mount Docker socket
+      - ./config:/usr/src/app/config  # Mount config folder
+```
+
 ## Tagging Logic
 
 The CI workflow determines which tags to apply based on the branch:
@@ -80,10 +98,6 @@ The project uses [Semantic Versioning](https://semver.org/) for Docker images:
   - Expect: Bug fixes, security patches, or minor tweaks.
 - **Development (`dev-latest`)**: Latest development build from the `dev` branch. Example: `ghcr.io/discordbot:dev-latest`
   - Expect: Experimental features, work-in-progress changes, or unstable builds not intended for production.
-
-# Requirements before release
-- [x] GitHub automation for GitHub wiki
-- [ ] Docker support for production version (this branch...)
 
 # Future features:
 - [x] Support for running in Linux/MacOs.
