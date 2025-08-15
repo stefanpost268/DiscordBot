@@ -98,8 +98,3 @@ The project uses [Semantic Versioning](https://semver.org/) for Docker images:
   - Expect: Bug fixes, security patches, or minor tweaks.
 - **Development (`dev-latest`)**: Latest development build from the `dev` branch. Example: `ghcr.io/discordbot:dev-latest`
   - Expect: Experimental features, work-in-progress changes, or unstable builds not intended for production.
-
-# Future features:
-- [x] Managing mc servers in docker.
-- [ ] Rsync backup support.
-- [ ] Ark server management support
