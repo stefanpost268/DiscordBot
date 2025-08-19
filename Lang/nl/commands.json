@@ -1,0 +1,9 @@
+{
+    "glucose": "Huidige glucose ophalen",
+    "fivem-start": "Selecteer een FiveM-server om te starten",
+    "fivem-stop": "Stop FiveM-server",
+    "minecraft": "Toon de beschikbare minecraft servers om te beheren (start/stop/etc)",
+    "storage": "Huidige opslag weergeven server",
+    "memory": "Huidige geheugen ophalen",
+    "cpu": "Huidige cpu info ophalen"
+}

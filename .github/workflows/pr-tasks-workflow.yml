@@ -1,0 +1,35 @@
+name: "PR Task List Checker"
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  check-tasks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PR Task List
+        run: |
+          echo "Fetching PR description via REST API..."
+          PR_BODY=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            https://api.github.com/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }} \
+            | jq -r '.body')
+          
+          echo "PR Body: $PR_BODY"
+
+          echo "Checking for checkboxes in PR description..."
+          if ! echo "$PR_BODY" | grep -q '\[\s*[xX ]\s*\]'; then
+            echo "❌ No checkboxes found in the PR description! Ensure pull_request_template.md is used."
+            exit 1
+          fi
+
+          echo "Checking for incomplete tasks..."
+          if echo "$PR_BODY" | grep -q '\[ \]'; then
+            echo "❌ Some tasks are still incomplete!"
+            exit 1
+          else
+            echo "✅ All tasks are complete!"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

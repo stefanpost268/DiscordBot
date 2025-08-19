@@ -1,0 +1,10 @@
+{
+    "connected-bot": "Discord bot verbonden",
+    "registered-commands": "commando's geregistreerd",
+    "guild-id-undefined": "Guild ID is niet gedefinieerd",
+    "not-permitted": "Je hebt geen toestemming om dit commando uit te voeren",
+    "db-connect-error": "Kan niet verbinden met database, neem contact op met de beheerder",
+    "db-query-error": "Kan database query niet uitvoeren, neem contact op met de beheerder",
+    "low-disk-space": "Server Opslag onder :amount, neem contact op met de beheerder!",
+    "seconds": "secondes"
+}

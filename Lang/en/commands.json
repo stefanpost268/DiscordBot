@@ -1,0 +1,9 @@
+{
+    "glucose": "Get current glucose",
+    "fivem-start": "Start fivem server",
+    "fivem-stop": "Stop fivem server",
+    "minecraft": "Show available minecraft servers to manage (start/stop/etc)",
+    "storage": "Get current storage",
+    "memory": "Get current memory info",
+    "cpu": "Get current cpu info"
+}

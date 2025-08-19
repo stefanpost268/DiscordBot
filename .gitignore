@@ -102,3 +102,13 @@ dist
 
 # TernJS port file
 .tern-port
+
+# ignore build js files
+modules/*.js
+
+# ignore build js files
+modules/*.js
+index.js
+
+config/*
+/.idea/**
